@@ -1,5 +1,3 @@
-use crate::core::cpu::CPU;
-
 #[derive(Debug, Clone, Copy)]
 pub enum MicroOp {
     PcOut,

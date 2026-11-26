@@ -1,5 +1,5 @@
 use std::{
-    alloc::{alloc, dealloc, handle_alloc_error, Layout},
+    alloc::{alloc_zeroed, dealloc, handle_alloc_error, Layout},
     ptr::NonNull,
 };
 
@@ -11,7 +11,7 @@ impl RAM {
     pub fn new() -> Self {
         let x: usize = 2;
         let layout = Layout::array::<u8>(x.pow(16)).expect("Error creating memory layout");
-        let pointer = unsafe { alloc(layout) };
+        let pointer = unsafe { alloc_zeroed(layout) };
 
         if pointer.is_null() {
             handle_alloc_error(layout)
@@ -27,11 +27,6 @@ impl RAM {
     }
 
     pub fn write(&mut self, addr: u16, val: u8) {
-        if addr > u16::MAX {
-            //Return an error;
-            return;
-        }
-
         unsafe {
             self.memory.as_ptr().offset(addr as isize).write(val);
         }

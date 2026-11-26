@@ -40,3 +40,17 @@ fn ldaa_loads_through_16_bit_pointer() {
     }
     assert_eq!(cpu.registers.a.read(), 0x5A);
 }
+
+#[test]
+fn init_resets_cpu_state() {
+    let mut cpu = CPU::new();
+    cpu.registers.a.write(0xAA);
+    cpu.sequencer.increment();
+    cpu.state = State::Running;
+
+    cpu.init();
+
+    assert_eq!(cpu.registers.a.read(), 0);
+    assert_eq!(cpu.sequencer.read(), 0);
+    assert!(matches!(cpu.state, State::Paused));
+}
