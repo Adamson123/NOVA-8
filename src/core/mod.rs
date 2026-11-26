@@ -2,6 +2,7 @@ pub mod bus;
 pub mod cpu;
 pub mod cu;
 pub mod microop;
+pub mod microprogram;
 pub mod opcodes;
 pub mod operations;
 pub mod ram;
