@@ -1,0 +1,8 @@
+{
+    "tailwindCSS.includeLanguages": { "rust": "html" },
+    "tailwindCSS.experimental.classRegex": ["class\\s*:\\s*\"([^\"]*)\""],
+    "tailwindCSS.experimental.configFile": "tailwind.css",
+    "[rust]": {
+        "editor.quickSuggestions": { "strings": "on" }
+    }
+}

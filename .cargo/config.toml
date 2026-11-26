@@ -1,0 +1,7 @@
+# Build-speed knobs for Dioxus desktop dev builds (added 2026-11-18).
+#
+# mold is the linker for the desktop target. Installed from extra/mold 3.0.0.
+# To disable: re-comment the two lines below, or delete this file.
+# To uninstall the package: sudo pacman -R mold
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]

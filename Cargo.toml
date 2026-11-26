@@ -1,0 +1,27 @@
+[package]
+name = "sap-2-lab"
+version = "0.1.0"
+authors = ["Adam <dapoajibade66@gmail.com>"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+dioxus = { version = "0.7.1", features = [] }
+tokio = { version = "1", features = ["time"] }
+
+[features]
+default = ["desktop"]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
+
+# --- build-speed: faster Dioxus desktop dev builds (added 2026-11-18) ---
+# dx builds with a cargo profile named `desktop-dev`. Defining it here makes dx
+# use these settings instead of its ad-hoc defaults (dioxus-cli `profile_args()`).
+# Undo with sap-2-lab-build-speedups/revert.sh
+[profile.desktop-dev]
+inherits = "dev"
+debug = "line-tables-only"    # keep file:line backtraces, drop full type info
+split-debuginfo = "unpacked"  # linker moves far less debug data (.dwo files)
