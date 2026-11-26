@@ -1,18 +1,14 @@
 use dioxus::prelude::*;
 
-mod components;
-mod core;
+//mod components;
+//mod core;
 
-use components::PrimaryButton;
-use core::cpu::CPU;
-use std::{
-    cell::RefCell,
-    rc::Rc,
-    sync::{Arc, RwLock},
-    time::Duration,
-};
+//use components::PrimaryButton;
+//use core::cpu::CPU;
 
-use crate::core::opcodes::{get_opcode_as_u8, Opcodes};
+use sap_2_lab::core::cpu::CPU;
+use sap_2_lab::core::opcodes::{get_opcode_as_u8, Opcodes};
+use std::{cell::RefCell, rc::Rc, time::Duration};
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/main.css");
