@@ -1,5 +1,5 @@
-  // Reactive state. Writing to it re-renders this component with the new text.
-    let mut text = use_signal(|| String::from("A text"));
+// Reactive state. Writing to it re-renders this component with the new text.
+let mut text = use_signal(|| String::from("A text"));
 
     let mut create_file = move || {
         // Function to create a file
@@ -194,3 +194,26 @@
     //         }
     //     }
     // });
+
+mod js {
+pub mod console {
+use dioxus::document;
+
+        pub fn log_usize(data: usize) {
+            document::eval(&format!("console.log({});", data));
+        }
+
+        pub fn log_isize(data: isize) {
+            document::eval(&format!("console.log({});", data));
+        }
+
+        pub fn log_str(data: &str) {
+            document::eval(&format!("console.log('{}');", data));
+        }
+
+        pub fn log_string(data: String) {
+            document::eval(&format!("console.log('{}');", data));
+        }
+    }
+
+}

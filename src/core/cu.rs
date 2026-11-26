@@ -141,31 +141,10 @@ impl CU {
         vec![vec![PcOut, MarIn], vec![RamOut, MdrIn]]
     }
 
-    //Predifined ram read sequence from mar - no inc
-    //  pub fn read_ram_sequence_no_inc() -> Vec<Vec<MicroOp>> {
-
-    // }
-
     //Predifined clr sequence
     pub fn clr_sequence() -> Vec<Vec<MicroOp>> {
         vec![vec![Clr]]
     }
-
-    // //Log the micro-instructions of an opcode
-    // pub fn log_micro_instructions(&self, opcode: u8) {
-    //     if let Some(instructions) = self.microprogram.get(&opcode) {
-    //         for (t, micro_ops) in instructions.iter().enumerate() {
-    //             let ops: Vec<String> = micro_ops.iter().map(|op| format!("{:?}", op)).collect();
-    //             let ops_str = ops.join(", ");
-    //             document::eval(&format!("console.log('[{}]');", ops_str));
-    //         }
-    //     } else {
-    //         document::eval(&format!(
-    //             "console.log('No micro-instructions found for opcode: {}');",
-    //             opcode
-    //         ));
-    //     }
-    // }
 
     //Get micro instructions of an opcode in [signal,signal][signal,signal] string format
     pub fn get_formatted_micro_instructions(&self, opcode: u8) -> Option<String> {
