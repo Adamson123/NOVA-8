@@ -132,6 +132,12 @@ impl CPU {
         }
     }
 
+    pub fn load_program(&mut self, program: Vec<(u16, u8)>) {
+        for (addr, byte) in program {
+            self.ram.write(addr, byte);
+        }
+    }
+
     pub fn init(&mut self) {
         self.wbus.write(0);
         self.registers = Registers::new();

@@ -1,6 +1,6 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
-use crate::programs;
+use crate::programs::demo_program;
 use dioxus::prelude::*;
 use sap_2_lab::core::cpu::{State, CPU};
 
@@ -30,7 +30,7 @@ pub fn use_machine() -> Machine {
         {
             let mut machine = cpu.borrow_mut();
             machine.init();
-            programs::load_demo(&mut machine);
+            machine.load_program(demo_program());
             machine.state = State::Running;
         }
 

@@ -1,11 +1,8 @@
-use sap_2_lab::core::{
-    cpu::CPU,
-    opcodes::{get_opcode_as_u8, Opcodes},
-};
+use sap_2_lab::core::opcodes::{get_opcode_as_u8, Opcodes};
 
 /// The demo program that used to live inside `CPU::init`.
-pub fn load_demo(cpu: &mut CPU) {
-    let program = [
+pub fn demo_program() -> Vec<(u16, u8)> {
+    vec![
         (0u16, get_opcode_as_u8(&Opcodes::LDA)),
         (1, 235),
         (2, get_opcode_as_u8(&Opcodes::LDB)),
@@ -25,9 +22,5 @@ pub fn load_demo(cpu: &mut CPU) {
         (25, 0), // PCL
         (26, 0), // PCH
         (1105, 172),
-    ];
-
-    for (addr, byte) in program {
-        cpu.ram.write(addr, byte);
-    }
+    ]
 }
