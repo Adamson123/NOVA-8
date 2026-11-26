@@ -1,5 +1,3 @@
-//use dioxus::document;
-
 use crate::core::{
     cpu::{State, CPU},
     microop::MicroOp::{self},
@@ -7,21 +5,94 @@ use crate::core::{
 };
 
 impl CPU {
-    pub fn fetch(&mut self) {
-        //PC -> MAR
-        self.pc_out();
-        self.mar_in();
+    pub fn pc_out(&mut self) {
+        self.wbus.write(self.registers.pc.read());
+    }
 
-        //RAM -> MDR
-        self.ram_out();
-        self.mdr_in();
+    pub fn pc_in(&mut self) {
+        self.registers.pc.write(self.wbus.read());
+    }
 
-        //MDR -> IR
-        self.mdr_out();
-        self.ir_in();
+    pub fn pc_inc(&mut self) {
+        self.registers.pc.increment();
+    }
 
-        //PC++
-        self.pc_inc();
+    pub fn pcl_in(&mut self) {
+        self.registers.pc.write_to_pcl(self.wbus.read_u8());
+    }
+
+    pub fn pch_in(&mut self) {
+        self.registers.pc.write_to_pch(self.wbus.read_u8());
+    }
+
+    pub fn mar_in(&mut self) {
+        self.registers.mar.write(self.wbus.read());
+    }
+
+    pub fn marl_in(&mut self) {
+        self.registers.mar.write_to_marl(self.wbus.read_u8());
+    }
+
+    pub fn marh_in(&mut self) {
+        self.registers.mar.write_to_marh(self.wbus.read_u8());
+    }
+
+    pub fn ram_in(&mut self) {
+        self.ram
+            .write(self.registers.mar.read(), self.registers.mdr.read());
+    }
+
+    pub fn ram_out(&mut self) {
+        let val = self.ram.read(self.registers.mar.read());
+        self.wbus.write_u8(val);
+    }
+
+    pub fn mdr_in(&mut self) {
+        self.registers.mdr.write(self.wbus.read_u8());
+    }
+
+    pub fn mdr_out(&mut self) {
+        self.wbus.write_u8(self.registers.mdr.read());
+    }
+
+    pub fn ir_in(&mut self) {
+        self.registers.ir.write(self.wbus.read_u8());
+    }
+
+    pub fn a_in(&mut self) {
+        self.registers.a.write(self.wbus.read_u8());
+    }
+
+    pub fn a_out(&mut self) {
+        self.wbus.write_u8(self.registers.a.read());
+    }
+
+    pub fn b_in(&mut self) {
+        self.registers.b.write(self.wbus.read_u8());
+    }
+
+    pub fn b_out(&mut self) {
+        self.wbus.write_u8(self.registers.b.read());
+    }
+
+    pub fn c_in(&mut self) {
+        self.registers.c.write(self.wbus.read_u8());
+    }
+
+    pub fn c_out(&mut self) {
+        self.wbus.write_u8(self.registers.c.read());
+    }
+
+    pub fn tmp_in(&mut self) {
+        self.registers.tmp.write(self.wbus.read_u8());
+    }
+
+    pub fn tmp_out(&mut self) {
+        self.wbus.write_u8(self.registers.tmp.read());
+    }
+
+    pub fn clr(&mut self) {
+        self.sequencer.clear();
     }
 
     pub fn execute(&mut self, op: &MicroOp) {
@@ -119,27 +190,4 @@ impl CPU {
             }
         }
     }
-
-    // pub fn run(&mut self) {
-    //     self.fetch();
-    //     loop {
-    //         // match self.state {
-    //         //     State::Paused => continue,
-    //         //     State::Stopped => break,
-    //         //     State::Running => {}
-    //         // };
-
-    //         //generate signal
-    //         // let signals = self
-    //         //     .cu
-    //         //     .generate_signal(&self.ir.read(), &self.sequencer.read());
-
-    //         // //Sequencer
-    //         // self.sequencer.increment();
-
-    //         // for signal in signals {
-    //         //     self.execute(&signal);
-    //         // }
-    //     }
-    //  }
 }
