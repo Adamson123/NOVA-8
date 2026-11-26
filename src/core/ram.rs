@@ -47,5 +47,3 @@ impl Drop for RAM {
         }
     }
 }
-unsafe impl Send for RAM {}
-unsafe impl Sync for RAM {}
