@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::core::{microop::MicroOp, microprogram};
+use crate::core::{cpu::MicroOp, microprogram};
 
 pub struct CU {
     microprogram: HashMap<u8, Vec<Vec<MicroOp>>>,

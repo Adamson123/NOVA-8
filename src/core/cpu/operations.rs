@@ -1,6 +1,6 @@
 use crate::core::{
-    cpu::{State, CPU},
-    microop::MicroOp,
+    cpu::index::{State, CPU},
+    cpu::MicroOp,
     registers::Registers,
 };
 

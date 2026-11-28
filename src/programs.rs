@@ -1,6 +1,5 @@
 use sap_2_lab::core::opcodes::{get_opcode_as_u8, Opcodes};
 
-/// The demo program that used to live inside `CPU::init`.
 pub fn demo_program() -> Vec<(u16, u8)> {
     vec![
         (0u16, get_opcode_as_u8(&Opcodes::LDA)),

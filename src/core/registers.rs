@@ -1,31 +1,3 @@
-// pub struct MDR {
-//     pub memory: u8,
-// }
-
-// impl MDR {
-//     pub fn write(&mut self, val: u8) {
-//         self.memory = val;
-//     }
-
-//     pub fn read(&self) -> u8 {
-//         self.memory
-//     }
-// }
-
-// pub struct IR {
-//     pub memory: u8,
-// }
-
-// impl IR {
-//     pub fn write(&mut self, val: u8) {
-//         self.memory = val;
-//     }
-
-//     pub fn read(&self) -> u8 {
-//         self.memory
-//     }
-// }
-
 pub struct PC {
     pub pcl: u8,
     pub pch: u8,
@@ -62,20 +34,6 @@ impl PC {
         u16::from_be_bytes([self.pch, self.pcl])
     }
 }
-
-// pub struct MAR {
-//     pub memory: u16,
-// }
-
-// impl MAR {
-//     pub fn write(&mut self, val: u16) {
-//         self.memory = val;
-//     }
-
-//     pub fn read(&self) -> u16 {
-//         self.memory
-//     }
-// }
 
 pub struct MAR {
     pub marl: u8,
@@ -142,6 +100,7 @@ pub struct Registers {
     pub b: EightBitRegister,
     pub c: EightBitRegister,
     pub tmp: EightBitRegister,
+    pub tr: EightBitRegister,
 }
 
 impl Registers {
@@ -156,6 +115,7 @@ impl Registers {
             b: eight_bit_register.clone(),
             c: eight_bit_register.clone(),
             tmp: eight_bit_register.clone(),
+            tr: eight_bit_register.clone(),
         }
     }
 }

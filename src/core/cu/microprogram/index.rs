@@ -1,0 +1,19 @@
+use std::collections::HashMap;
+
+use crate::core::{
+    cpu::MicroOp::{self},
+    microprogram::*,
+};
+
+/// Builds the opcode -> microsteps table.
+pub fn build() -> HashMap<u8, Vec<Vec<MicroOp>>> {
+    let mut microprogram = HashMap::new();
+
+    microprogram.extend(load_immediate_microprogram::build_load_immediate_microprogram());
+    microprogram.extend(control_microprogram::build_control_microprogram());
+    microprogram.extend(load_from_memory_microprogram::build_load_from_memory_microprogram());
+    microprogram.extend(control_flow_microprogram::build_control_flow_microprogram());
+    microprogram.extend(store_to_memory::build_store_to_memory_microprogram());
+
+    microprogram
+}
