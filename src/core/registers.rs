@@ -77,7 +77,7 @@ impl EightBitRegister {
     }
 }
 
-struct OneBitRegister {
+pub struct OneBitRegister {
     pub memory: bool,
 }
 
@@ -92,15 +92,23 @@ impl OneBitRegister {
 }
 
 pub struct Registers {
+    //Special purpose registers
     pub pc: PC,
     pub mar: MAR,
     pub mdr: EightBitRegister,
     pub ir: EightBitRegister,
+    pub tr: EightBitRegister,
+
+    //General purpose registers
     pub a: EightBitRegister,
     pub b: EightBitRegister,
     pub c: EightBitRegister,
     pub tmp: EightBitRegister,
-    pub tr: EightBitRegister,
+
+    //Flags
+    pub carry: OneBitRegister,
+    pub zero: OneBitRegister,
+    pub sign: OneBitRegister,
 }
 
 impl Registers {
@@ -110,12 +118,17 @@ impl Registers {
             pc: PC { pcl: 0, pch: 0 },
             mar: MAR { marl: 0, marh: 0 },
             mdr: eight_bit_register.clone(),
+            tr: eight_bit_register.clone(),
+
             ir: eight_bit_register.clone(),
             a: eight_bit_register.clone(),
             b: eight_bit_register.clone(),
             c: eight_bit_register.clone(),
             tmp: eight_bit_register.clone(),
-            tr: eight_bit_register.clone(),
+
+            carry: OneBitRegister { memory: false },
+            zero: OneBitRegister { memory: false },
+            sign: OneBitRegister { memory: false },
         }
     }
 }

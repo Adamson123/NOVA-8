@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::core::{
     cpu::MicroOp::{self},
-    microprogram::*,
+    cu::*,
 };
 
 /// Builds the opcode -> microsteps table.
@@ -14,6 +14,11 @@ pub fn build() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     microprogram.extend(load_from_memory_microprogram::build_load_from_memory_microprogram());
     microprogram.extend(control_flow_microprogram::build_control_flow_microprogram());
     microprogram.extend(store_to_memory::build_store_to_memory_microprogram());
+    microprogram.extend(arithmetic_microprogram::build_arithmetic_microprogram());
+    microprogram.extend(bitwise_microprogram::build_bitwise_microprogram());
+    microprogram.extend(comparison_microprogram::build_comparison_microprogram());
+    microprogram
+        .extend(conditional_branching_microprogram::build_conditional_branching_microprogram());
 
     microprogram
 }

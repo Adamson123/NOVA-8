@@ -27,8 +27,36 @@ pub enum MicroOp {
     TmpIn,
     TmpOut,
 
+    TrIn,
+    TrOut,
+
     RamIn,
     RamOut,
+
+    AluAdd,
+    AluSub,
+    AluMul,
+    AluDiv,
+
+    AluInc,
+    AluDec,
+
+    AluAnd,
+    AluOr,
+    AluXor,
+    AluNot,
+
+    AluCmp,
+
+    PclLoadIfZero,
+    PchLoadIfZero,
+    PclLoadIfNotZero,
+    PchLoadIfNotZero,
+
+    PclLoadIfCarry,
+    PchLoadIfCarry,
+    PclLoadIfNotCarry,
+    PchLoadIfNotCarry,
 
     Clr,
 }

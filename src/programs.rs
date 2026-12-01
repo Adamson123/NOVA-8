@@ -1,4 +1,4 @@
-use sap_2_lab::core::opcodes::{get_opcode_as_u8, Opcodes};
+use sap_2_lab::core::cu::{get_opcode_as_u8, Opcodes, Opcodes::*};
 
 pub fn demo_program() -> Vec<(u16, u8)> {
     vec![
@@ -17,9 +17,10 @@ pub fn demo_program() -> Vec<(u16, u8)> {
         (21, get_opcode_as_u8(&Opcodes::LDAA)),
         (22, 0b01010001), // PCL
         (23, 0b100),      // PCH
-        (24, get_opcode_as_u8(&Opcodes::JMP)),
-        (25, 0), // PCL
-        (26, 0), // PCH
+        (24, get_opcode_as_u8(&ADD)),
+        (25, get_opcode_as_u8(&Opcodes::JMP)),
+        (26, 0), // PCL
+        (27, 0), // PCH
         (1105, 172),
     ]
 }

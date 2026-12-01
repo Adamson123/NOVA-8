@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use crate::core::{
     cpu::MicroOp::{self},
-    microprogram::utils::{clr_sequence, fetch_sequence},
-    opcodes::{get_opcode_as_u8, Opcodes},
+    cu::utils::{clr_sequence, fetch_sequence},
+    cu::{get_opcode_as_u8, Opcodes},
 };
 
 pub fn build_control_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {

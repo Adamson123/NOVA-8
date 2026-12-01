@@ -48,7 +48,7 @@ impl CPU {
             ram: MemoryInterface::new(),
             cu: CU::new(),
             sequencer: Sequencer { state: 0 },
-            state: State::Paused,
+            state: State::Stopped,
         }
     }
 }

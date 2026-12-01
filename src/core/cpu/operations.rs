@@ -91,6 +91,157 @@ impl CPU {
         self.wbus.write_u8(self.registers.tmp.read());
     }
 
+    pub fn tr_in(&mut self) {
+        self.registers.tr.write(self.wbus.read_u8());
+    }
+
+    pub fn tr_out(&mut self) {
+        self.wbus.write_u8(self.registers.tr.read());
+    }
+
+    pub fn alu_add(&mut self) {
+        let (res, carry) = self
+            .registers
+            .a
+            .read()
+            .overflowing_add(self.registers.b.read());
+
+        self.wbus.write_u8(res);
+        self.registers.carry.write(carry);
+    }
+
+    pub fn alu_sub(&mut self) {
+        let (res, carry) = self
+            .registers
+            .a
+            .read()
+            .overflowing_sub(self.registers.b.read());
+
+        self.wbus.write_u8(res);
+        self.registers.carry.write(carry);
+    }
+
+    pub fn alu_mul(&mut self) {
+        let (res, carry) = self
+            .registers
+            .a
+            .read()
+            .overflowing_mul(self.registers.b.read());
+
+        self.wbus.write_u8(res);
+        self.registers.carry.write(carry);
+    }
+
+    pub fn alu_div(&mut self) {
+        let a = self.registers.a.read();
+        let b = self.registers.b.read();
+
+        if b == 0 {
+            // Handle division by zero
+            self.registers.carry.write(true); // Set carry flag to indicate error
+            self.wbus.write_u8(0); // Write 0 to the bus as a placeholder
+        } else {
+            let res = a / b;
+            self.wbus.write_u8(res);
+            self.registers.carry.write(false); // Clear carry flag
+        }
+    }
+
+    pub fn alu_inc(&mut self) {
+        let (res, carry) = self.registers.a.read().overflowing_add(1);
+        self.wbus.write_u8(res);
+        self.registers.carry.write(carry);
+    }
+
+    pub fn alu_dec(&mut self) {
+        let (res, carry) = self.registers.a.read().overflowing_sub(1);
+        self.wbus.write_u8(res);
+        self.registers.carry.write(carry);
+    }
+
+    pub fn alu_and(&mut self) {
+        let res = self.registers.a.read() & self.registers.b.read();
+        self.wbus.write_u8(res);
+        self.registers.carry.write(false); // Clear carry flag
+    }
+
+    pub fn alu_or(&mut self) {
+        let res = self.registers.a.read() | self.registers.b.read();
+        self.wbus.write_u8(res);
+        self.registers.carry.write(false); // Clear carry flag
+    }
+
+    pub fn alu_xor(&mut self) {
+        let res = self.registers.a.read() ^ self.registers.b.read();
+        self.wbus.write_u8(res);
+        self.registers.carry.write(false); // Clear carry flag
+    }
+
+    pub fn alu_not(&mut self) {
+        let res = !self.registers.a.read();
+        self.wbus.write_u8(res);
+        self.registers.carry.write(false); // Clear carry flag
+    }
+
+    pub fn alu_cmp(&mut self) {
+        let a = self.registers.a.read();
+        let b = self.registers.b.read();
+
+        if a == b {
+            self.registers.zero.write(true); // Set carry flag to indicate equality
+        } else {
+            self.registers.zero.write(false); // Clear carry flag
+        }
+    }
+
+    pub fn pcl_load_if_zero(&mut self) {
+        if self.registers.zero.read() {
+            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pch_load_if_zero(&mut self) {
+        if self.registers.zero.read() {
+            self.registers.pc.write_to_pch(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pcl_load_if_not_zero(&mut self) {
+        if !self.registers.zero.read() {
+            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pch_load_if_not_zero(&mut self) {
+        if !self.registers.zero.read() {
+            self.registers.pc.write_to_pch(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pcl_load_if_carry(&mut self) {
+        if self.registers.carry.read() {
+            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pch_load_if_carry(&mut self) {
+        if self.registers.carry.read() {
+            self.registers.pc.write_to_pch(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pcl_load_if_not_carry(&mut self) {
+        if !self.registers.carry.read() {
+            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+        }
+    }
+
+    pub fn pch_load_if_not_carry(&mut self) {
+        if !self.registers.carry.read() {
+            self.registers.pc.write_to_pch(self.wbus.read_u8());
+        }
+    }
+
     pub fn clr(&mut self) {
         self.sequencer.clear();
     }
@@ -112,6 +263,9 @@ impl CPU {
 
             MicroOp::IrIn => self.ir_in(),
 
+            MicroOp::TrIn => self.tr_in(),
+            MicroOp::TrOut => self.tr_out(),
+
             MicroOp::AIn => self.a_in(),
             MicroOp::AOut => self.a_out(),
 
@@ -125,8 +279,32 @@ impl CPU {
             MicroOp::TmpOut => self.tmp_out(),
 
             MicroOp::RamIn => self.ram_in(),
-
             MicroOp::RamOut => self.ram_out(),
+
+            MicroOp::AluAdd => self.alu_add(),
+            MicroOp::AluSub => self.alu_sub(),
+            MicroOp::AluMul => self.alu_mul(),
+            MicroOp::AluDiv => self.alu_div(),
+
+            MicroOp::AluInc => self.alu_inc(),
+            MicroOp::AluDec => self.alu_dec(),
+
+            MicroOp::AluAnd => self.alu_and(),
+            MicroOp::AluOr => self.alu_or(),
+            MicroOp::AluXor => self.alu_xor(),
+            MicroOp::AluNot => self.alu_not(),
+
+            MicroOp::AluCmp => self.alu_cmp(),
+
+            MicroOp::PclLoadIfZero => self.pcl_load_if_zero(),
+            MicroOp::PchLoadIfZero => self.pch_load_if_zero(),
+            MicroOp::PclLoadIfNotZero => self.pcl_load_if_not_zero(),
+            MicroOp::PchLoadIfNotZero => self.pch_load_if_not_zero(),
+
+            MicroOp::PclLoadIfCarry => self.pcl_load_if_carry(),
+            MicroOp::PchLoadIfCarry => self.pch_load_if_carry(),
+            MicroOp::PclLoadIfNotCarry => self.pcl_load_if_not_carry(),
+            MicroOp::PchLoadIfNotCarry => self.pch_load_if_not_carry(),
 
             MicroOp::Clr => self.clr(),
         }
@@ -142,7 +320,7 @@ impl CPU {
         self.wbus.write(0);
         self.registers = Registers::new();
         self.sequencer.clear();
-        self.state = State::Paused;
+        self.state = State::Running;
     }
     // cpu.rs / operations.rs
     pub fn step(&mut self) {

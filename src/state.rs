@@ -2,7 +2,7 @@ use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use crate::programs::demo_program;
 use dioxus::prelude::*;
-use sap_2_lab::core::cpu::{State, CPU};
+use sap_2_lab::core::cpu::CPU;
 
 pub struct Machine {
     pub seq: Signal<usize>,
@@ -31,7 +31,7 @@ pub fn use_machine() -> Machine {
             let mut machine = cpu.borrow_mut();
             machine.init();
             machine.load_program(demo_program());
-            machine.state = State::Running;
+            //  machine.state = State::Running;
         }
 
         dioxus::prelude::spawn(async move {

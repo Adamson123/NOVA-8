@@ -3,6 +3,32 @@ pub enum Opcodes {
     // Control
     NOP = 0, // 1 byte
 
+    // Arithmetic
+    ADD = 14, // 1 byte
+    SUB = 15, // 1 byte
+    MUL = 16, // 1 byte
+    DIV = 17, // 1 byte
+
+    // Increment / decrement
+    INC = 18, // 1 byte
+    DEC = 19, // 1 byte
+
+    // Bitwise operations
+    AND = 20, // 1 byte
+    OR = 21,  // 1 byte
+    XOR = 22, // 1 byte
+    NOT = 23, // 1 byte
+
+    // Comparisons
+    CMP = 24, // 1 byte
+
+    // Stack
+    PUSH = 31, // 1 byte
+    POP = 32,  // 1 byte
+
+    // CPU control
+    HLT = 33, // 1 byte
+
     // Load immediate (8-bit)
     LDA = 1, // 2 bytes
     LDB = 2, // 2 bytes
@@ -24,39 +50,13 @@ pub enum Opcodes {
     STCA = 12, // 3 bytes
     STTA = 13, // 3 bytes
 
-    // Arithmetic
-    ADD = 14, // 1 byte
-    SUB = 15, // 1 byte
-    MUL = 16, // 1 byte
-    DIV = 17, // 1 byte
-
-    // Increment / decrement
-    INC = 18, // 1 byte
-    DEC = 19, // 1 byte
-
-    // Bitwise operations
-    AND = 20, // 1 byte
-    OR = 21,  // 1 byte
-    XOR = 22, // 1 byte
-    NOT = 23, // 1 byte
-
-    // Comparisons
-    CMP = 24, // 1 byte
-
     // Conditional branching
-    JE = 25,  // 3 bytes
-    JNE = 26, // 3 bytes
+    //JE = 25,  // 3 bytes
+    //JNE = 26, // 3 bytes
     JC = 27,  // 3 bytes
     JNC = 28, // 3 bytes
     JZ = 29,  // 3 bytes
     JNZ = 30, // 3 bytes
-
-    // Stack
-    PUSH = 31, // 1 byte
-    POP = 32,  // 1 byte
-
-    // CPU control
-    HLT = 33, // 1 byte
 }
 
 pub fn get_opcode_as_u8(opcode: &Opcodes) -> u8 {
@@ -86,8 +86,8 @@ pub fn get_opcode_as_u8(opcode: &Opcodes) -> u8 {
         Opcodes::XOR => 22,
         Opcodes::NOT => 23,
         Opcodes::CMP => 24,
-        Opcodes::JE => 25,
-        Opcodes::JNE => 26,
+        //    Opcodes::JE => 25,
+        //  Opcodes::JNE => 26,
         Opcodes::JC => 27,
         Opcodes::JNC => 28,
         Opcodes::JZ => 29,

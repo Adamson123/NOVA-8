@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::core::{cpu::MicroOp, microprogram};
+use crate::core::{cpu::MicroOp, cu};
 
 pub struct CU {
     microprogram: HashMap<u8, Vec<Vec<MicroOp>>>,
@@ -9,7 +9,7 @@ pub struct CU {
 impl CU {
     pub fn new() -> Self {
         CU {
-            microprogram: microprogram::build(),
+            microprogram: cu::microprogram::build(),
         }
     }
 

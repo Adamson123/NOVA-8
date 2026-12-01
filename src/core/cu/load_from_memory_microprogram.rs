@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use crate::core::{
     cpu::MicroOp::{self, self::*},
-    microprogram::utils::{clr_sequence, load_addr_into_mar_sequence},
-    opcodes::{get_opcode_as_u8, Opcodes},
+    cu::utils::{clr_sequence, load_data_from_mem_into_mar_sequence},
+    cu::{get_opcode_as_u8, Opcodes},
 };
 
 pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
@@ -53,7 +53,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 }
 
 pub fn get_data_using_address_from_memory() -> Vec<Vec<MicroOp>> {
-    load_addr_into_mar_sequence()
+    load_data_from_mem_into_mar_sequence()
         .into_iter()
         .chain(vec![vec![RamOut, MdrIn]])
         .collect()

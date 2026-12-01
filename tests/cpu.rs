@@ -1,6 +1,6 @@
 use sap_2_lab::core::{
     cpu::{State, CPU},
-    opcodes::{get_opcode_as_u8, Opcodes},
+    cu::{get_opcode_as_u8, Opcodes, Opcodes::*},
 };
 
 fn load(program: &[u8]) -> CPU {
@@ -8,7 +8,7 @@ fn load(program: &[u8]) -> CPU {
     for (i, byte) in program.iter().enumerate() {
         cpu.ram.write(i as u16, *byte);
     }
-    cpu.state = State::Running;
+    cpu.init();
     cpu
 }
 
@@ -109,7 +109,6 @@ fn stta_stores_through_16_bit_pointer() {
     let mut cpu = load(&[Opcodes::STTA as u8, 10, 0]);
     cpu.load_program(vec![(0, Opcodes::LDT as u8), (1, 132)]);
 
-
     //Tmp is modified here before it's value is stored in RAM that is why the test is failing
     cpu.load_program(vec![(2, Opcodes::STTA as u8), (3, 10), (4, 0)]);
 
@@ -121,6 +120,7 @@ fn stta_stores_through_16_bit_pointer() {
     println!("T value: {}", cpu.registers.tmp.read());
     assert_eq!(132, cpu.ram.read(10))
 }
+
 #[test]
 fn ldt_loads_immediate_operand() {
     let mut cpu = load(&[Opcodes::LDT as u8, 0xEB]);
@@ -131,15 +131,151 @@ fn ldt_loads_immediate_operand() {
 }
 
 #[test]
+fn add_adds_a_and_b() {
+    let mut cpu = load(&[get_opcode_as_u8(&ADD)]);
+    cpu.registers.a.write(5);
+    cpu.registers.b.write(7);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.a.read(), 12);
+    assert_eq!(cpu.registers.carry.read(), false);
+
+    // Carry flag test
+    // let mut cpu = load(&[get_opcode_as_u8(&ADD)]);
+
+    cpu.init();
+
+    cpu.registers.a.write(u8::MAX);
+    cpu.registers.b.write(1);
+
+    println!(
+        " A: {}, B: {}",
+        cpu.registers.a.read(),
+        cpu.registers.b.read(),
+    );
+    for _ in 0..7 {
+        cpu.step();
+    }
+
+    println!("Carry flag: {}", cpu.registers.carry.read());
+
+    //    assert_eq!(cpu.registers.a.read(), 194);
+    assert_eq!(cpu.registers.carry.read(), true);
+}
+
+#[test]
+fn sub_subtracts_b_from_a() {
+    let mut cpu = load(&[get_opcode_as_u8(&SUB)]);
+    cpu.registers.a.write(12);
+    cpu.registers.b.write(5);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.a.read(), 7);
+}
+
+#[test]
+fn inc_increments_a() {
+    let mut cpu = load(&[get_opcode_as_u8(&INC)]);
+    cpu.registers.a.write(12);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.a.read(), 13);
+}
+#[test]
+fn dec_decrements_a() {
+    let mut cpu = load(&[get_opcode_as_u8(&DEC)]);
+    cpu.registers.a.write(12);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.a.read(), 11);
+}
+
+#[test]
+fn and_performs_bitwise_and_on_a_and_b() {
+    let mut cpu = load(&[get_opcode_as_u8(&AND)]);
+    cpu.registers.a.write(0b11001100);
+    cpu.registers.b.write(0b10101010);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.a.read(), 0b10001000);
+}
+
+#[test]
+fn cmp_sets_zero_flag_if_a_equals_b() {
+    let mut cpu = load(&[get_opcode_as_u8(&CMP)]);
+    cpu.registers.a.write(42);
+    cpu.registers.b.write(42);
+
+    for _ in 0..7 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.zero.read(), true);
+}
+
+#[test]
+fn jz_jumps_to_target_if_zero_flag_is_set() {
+    let mut cpu = load(&[get_opcode_as_u8(&JZ), 0x34, 0x12]);
+    cpu.registers.zero.write(true);
+
+    for _ in 0..11 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jnz_jumps_to_target_if_zero_flag_is_not_set() {
+    let mut cpu = load(&[get_opcode_as_u8(&JNZ), 0x34, 0x12]);
+    cpu.registers.zero.write(false);
+
+    for _ in 0..11 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jc_jumps_to_target_if_carry_flag_is_set() {
+    let mut cpu = load(&[get_opcode_as_u8(&JC), 0x34, 0x12]);
+    cpu.registers.carry.write(true);
+
+    for _ in 0..11 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jnc_jumps_to_target_if_carry_flag_is_not_set() {
+    let mut cpu = load(&[get_opcode_as_u8(&JNC), 0x34, 0x12]);
+    cpu.registers.carry.write(false);
+
+    for _ in 0..11 {
+        cpu.step();
+    }
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
 fn init_resets_cpu_state() {
     let mut cpu = CPU::new();
     cpu.registers.a.write(0xAA);
     cpu.sequencer.increment();
-    cpu.state = State::Running;
+    cpu.state = State::Stopped;
 
     cpu.init();
 
     assert_eq!(cpu.registers.a.read(), 0);
     assert_eq!(cpu.sequencer.read(), 0);
-    assert!(matches!(cpu.state, State::Paused));
+    assert!(matches!(cpu.state, State::Running));
 }
