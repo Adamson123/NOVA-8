@@ -19,6 +19,7 @@ pub fn build() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     microprogram.extend(comparison_microprogram::build_comparison_microprogram());
     microprogram
         .extend(conditional_branching_microprogram::build_conditional_branching_microprogram());
+    microprogram.extend(stack_microprogram::build_stack_microprogram());
 
     microprogram
 }

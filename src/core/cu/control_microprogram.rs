@@ -11,7 +11,7 @@ pub fn build_control_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // NOP
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::NOP),
+        get_opcode_as_u8(Opcodes::NOP),
         fetch_sequence().into_iter().chain(clr_sequence()).collect(),
     );
 

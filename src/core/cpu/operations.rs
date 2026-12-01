@@ -1,6 +1,9 @@
 use crate::core::{
-    cpu::index::{State, CPU},
-    cpu::MicroOp,
+    cpu::{
+        index::{State, CPU},
+        MicroOp,
+    },
+    memory_interface::index::MemoryBaseAddress,
     registers::Registers,
 };
 
@@ -38,12 +41,12 @@ impl CPU {
     }
 
     pub fn ram_in(&mut self) {
-        self.ram
+        self.memory
             .write(self.registers.mar.read(), self.registers.mdr.read());
     }
 
     pub fn ram_out(&mut self) {
-        let val = self.ram.read(self.registers.mar.read());
+        let val = self.memory.read(self.registers.mar.read());
         self.wbus.write_u8(val);
     }
 
@@ -242,6 +245,30 @@ impl CPU {
         }
     }
 
+    pub fn sp_inc(&mut self) {
+        self.registers.sp.increment();
+    }
+
+    pub fn sp_dec(&mut self) {
+        self.registers.sp.decrement();
+    }
+
+    pub fn spl_out(&mut self) {
+        self.wbus.write_u8(self.registers.sp.spl);
+    }
+
+    pub fn sph_out(&mut self) {
+        self.wbus.write_u8(self.registers.sp.sph);
+    }
+
+    pub fn spl_in(&mut self) {
+        self.registers.sp.write_to_spl(self.wbus.read_u8());
+    }
+
+    pub fn sph_in(&mut self) {
+        self.registers.sp.write_to_sph(self.wbus.read_u8());
+    }
+
     pub fn clr(&mut self) {
         self.sequencer.clear();
     }
@@ -306,19 +333,28 @@ impl CPU {
             MicroOp::PclLoadIfNotCarry => self.pcl_load_if_not_carry(),
             MicroOp::PchLoadIfNotCarry => self.pch_load_if_not_carry(),
 
+            MicroOp::SplIn => self.spl_in(),
+            MicroOp::SplOut => self.spl_out(),
+            MicroOp::SpInc => self.sp_inc(),
+            MicroOp::SpDec => self.sp_dec(),
+            MicroOp::SphIn => self.sph_in(),
+            MicroOp::SphOut => self.sph_out(),
+
             MicroOp::Clr => self.clr(),
         }
     }
 
     pub fn load_program(&mut self, program: Vec<(u16, u8)>) {
         for (addr, byte) in program {
-            self.ram.write(addr, byte);
+            self.memory.ram.write(addr, byte);
         }
     }
 
     pub fn init(&mut self) {
         self.wbus.write(0);
         self.registers = Registers::new();
+        //TODO: Check on this
+        self.registers.pc.write(MemoryBaseAddress::RAM as u16);
         self.sequencer.clear();
         self.state = State::Running;
     }

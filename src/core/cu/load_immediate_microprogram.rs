@@ -11,7 +11,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // LDA: fetch, read the operand, load A
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDA),
+        get_opcode_as_u8(Opcodes::LDA),
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
@@ -22,7 +22,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // LDB
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDB),
+        get_opcode_as_u8(Opcodes::LDB),
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
@@ -33,7 +33,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // LDC
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDC),
+        get_opcode_as_u8(Opcodes::LDC),
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
@@ -44,7 +44,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // LDT
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDT),
+        get_opcode_as_u8(Opcodes::LDT),
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())

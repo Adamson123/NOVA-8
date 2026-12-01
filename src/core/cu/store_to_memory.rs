@@ -11,7 +11,7 @@ pub fn build_store_to_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // STAA: the two operand bytes are a pointer, then store A to that address
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::STAA),
+        get_opcode_as_u8(Opcodes::STAA),
         load_data_from_mem_into_mar_sequence()
             .into_iter()
             .chain(vec![vec![AOut, MdrIn], vec![RamIn]])
@@ -21,7 +21,7 @@ pub fn build_store_to_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //STBA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::STBA),
+        get_opcode_as_u8(Opcodes::STBA),
         load_data_from_mem_into_mar_sequence()
             .into_iter()
             .chain(vec![vec![BOut, MdrIn], vec![RamIn]])
@@ -31,7 +31,7 @@ pub fn build_store_to_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //STCA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::STCA),
+        get_opcode_as_u8(Opcodes::STCA),
         load_data_from_mem_into_mar_sequence()
             .into_iter()
             .chain(vec![vec![COut, MdrIn], vec![RamIn]])
@@ -41,7 +41,7 @@ pub fn build_store_to_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //STTA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::STTA),
+        get_opcode_as_u8(Opcodes::STTA),
         load_data_from_mem_into_mar_sequence()
             .into_iter()
             .chain(vec![vec![TmpOut, MdrIn], vec![RamIn]])

@@ -13,7 +13,7 @@ pub fn build_bitwise_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     let mut microprogram: HashMap<u8, Vec<Vec<MicroOp>>> = HashMap::new();
 
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::AND),
+        get_opcode_as_u8(Opcodes::AND),
         fetch_sequence()
             .into_iter()
             .chain(vec![vec![AluAnd, AIn]])
@@ -22,7 +22,7 @@ pub fn build_bitwise_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     );
 
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::OR),
+        get_opcode_as_u8(Opcodes::OR),
         fetch_sequence()
             .into_iter()
             .chain(vec![vec![AluOr, AIn]])
@@ -31,7 +31,7 @@ pub fn build_bitwise_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     );
 
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::XOR),
+        get_opcode_as_u8(Opcodes::XOR),
         fetch_sequence()
             .into_iter()
             .chain(vec![vec![AluXor, AIn]])
@@ -40,7 +40,7 @@ pub fn build_bitwise_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     );
 
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::NOT),
+        get_opcode_as_u8(Opcodes::NOT),
         fetch_sequence()
             .into_iter()
             .chain(vec![vec![AluNot, AIn]])

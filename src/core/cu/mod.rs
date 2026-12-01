@@ -9,6 +9,7 @@ pub mod load_from_memory_microprogram;
 pub mod load_immediate_microprogram;
 pub mod microprogram;
 pub mod opcodes;
+pub mod stack_microprogram;
 pub mod store_to_memory;
 pub mod utils;
 

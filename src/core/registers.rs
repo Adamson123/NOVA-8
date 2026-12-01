@@ -1,3 +1,5 @@
+use crate::core::memory_interface::index::MemoryBaseAddress;
+
 pub struct PC {
     pub pcl: u8,
     pub pch: u8,
@@ -16,10 +18,10 @@ impl PC {
 
     pub fn write(&mut self, val: u16) {
         // self.memory = val;
-        let [high, pcl] = val.to_be_bytes();
+        let [pch, pcl] = val.to_be_bytes();
 
-        self.pch = high;
         self.pcl = pcl;
+        self.pch = pch;
     }
 
     pub fn write_to_pcl(&mut self, val: u8) {
@@ -62,6 +64,53 @@ impl MAR {
     }
 }
 
+pub struct SP {
+    pub spl: u8,
+    pub sph: u8,
+}
+
+impl SP {
+    pub fn write(&mut self, val: u16) {
+        // self.memory = val;
+        let [high, pcl] = val.to_be_bytes();
+
+        self.sph = high;
+        self.spl = pcl;
+    }
+
+    pub fn write_to_spl(&mut self, val: u8) {
+        self.spl = val;
+    }
+
+    pub fn write_to_sph(&mut self, val: u8) {
+        self.sph = val;
+    }
+
+    pub fn read(&self) -> u16 {
+        u16::from_be_bytes([self.sph, self.spl])
+    }
+
+    pub fn increment(&mut self) {
+        let (spl, carry) = self.spl.overflowing_add(1);
+
+        self.spl = spl;
+
+        if carry {
+            self.sph = self.sph.wrapping_add(1);
+        }
+    }
+
+    pub fn decrement(&mut self) {
+        let (spl, borrow) = self.spl.overflowing_sub(1);
+
+        self.spl = spl;
+
+        if borrow {
+            self.sph = self.sph.wrapping_sub(1);
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct EightBitRegister {
     pub memory: u8,
@@ -95,6 +144,7 @@ pub struct Registers {
     //Special purpose registers
     pub pc: PC,
     pub mar: MAR,
+    pub sp: SP,
     pub mdr: EightBitRegister,
     pub ir: EightBitRegister,
     pub tr: EightBitRegister,
@@ -114,9 +164,12 @@ pub struct Registers {
 impl Registers {
     pub fn new() -> Self {
         let eight_bit_register = EightBitRegister { memory: 0 };
+        let mut sp = SP { spl: 0, sph: 0 };
+        sp.write(MemoryBaseAddress::VRAM as u16 - 1);
         Registers {
             pc: PC { pcl: 0, pch: 0 },
             mar: MAR { marl: 0, marh: 0 },
+            sp,
             mdr: eight_bit_register.clone(),
             tr: eight_bit_register.clone(),
 

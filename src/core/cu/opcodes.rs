@@ -59,7 +59,7 @@ pub enum Opcodes {
     JNZ = 30, // 3 bytes
 }
 
-pub fn get_opcode_as_u8(opcode: &Opcodes) -> u8 {
+pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
     match opcode {
         Opcodes::NOP => 0,
         Opcodes::LDA => 1,
@@ -86,8 +86,8 @@ pub fn get_opcode_as_u8(opcode: &Opcodes) -> u8 {
         Opcodes::XOR => 22,
         Opcodes::NOT => 23,
         Opcodes::CMP => 24,
-        //    Opcodes::JE => 25,
-        //  Opcodes::JNE => 26,
+        // Opcodes::JE => 25,
+        // Opcodes::JNE => 26,
         Opcodes::JC => 27,
         Opcodes::JNC => 28,
         Opcodes::JZ => 29,

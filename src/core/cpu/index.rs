@@ -33,7 +33,7 @@ pub struct CPU {
 
     pub registers: Registers,
 
-    pub ram: MemoryInterface,
+    pub memory: MemoryInterface,
     pub cu: CU,
 
     pub state: State,
@@ -45,7 +45,7 @@ impl CPU {
         CPU {
             wbus: WBus { data: 0 },
             registers: Registers::new(),
-            ram: MemoryInterface::new(),
+            memory: MemoryInterface::new(),
             cu: CU::new(),
             sequencer: Sequencer { state: 0 },
             state: State::Stopped,

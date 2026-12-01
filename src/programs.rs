@@ -1,26 +1,36 @@
-use sap_2_lab::core::cu::{get_opcode_as_u8, Opcodes, Opcodes::*};
+use sap_2_lab::core::{
+    cu::{
+        get_opcode_as_u8,
+        Opcodes::{self, *},
+    },
+    memory_interface::index::from_ram_base_address,
+};
 
 pub fn demo_program() -> Vec<(u16, u8)> {
+    let [high, low] = from_ram_base_address(1105).to_be_bytes();
+    let [high2, low2] = from_ram_base_address(21).to_be_bytes();
+    let [high3, low3] = from_ram_base_address(0).to_be_bytes();
+
     vec![
-        (0u16, get_opcode_as_u8(&Opcodes::LDA)),
+        (0, get_opcode_as_u8(LDA)),
         (1, 235),
-        (2, get_opcode_as_u8(&Opcodes::LDB)),
-        (3, 124),
-        (4, get_opcode_as_u8(&Opcodes::LDC)),
+        (2, get_opcode_as_u8(LDB)),
+        (3, 4),
+        (4, get_opcode_as_u8(LDC)),
         (5, 13),
-        (6, get_opcode_as_u8(&Opcodes::LDA)),
+        (6, get_opcode_as_u8(LDA)),
         (7, 25),
-        (8, get_opcode_as_u8(&Opcodes::JMP)),
-        (9, 21),   // PCL
-        (10, 0),   // PCH
-        (20, 111), // data
-        (21, get_opcode_as_u8(&Opcodes::LDAA)),
-        (22, 0b01010001), // PCL
-        (23, 0b100),      // PCH
-        (24, get_opcode_as_u8(&ADD)),
-        (25, get_opcode_as_u8(&Opcodes::JMP)),
-        (26, 0), // PCL
-        (27, 0), // PCH
+        (8, get_opcode_as_u8(JMP)),
+        (9, low2),   // low
+        (10, high2), // high
+        (20, 111),   // data
+        (21, get_opcode_as_u8(LDAA)),
+        (22, low),  // low
+        (23, high), // high
+        (24, get_opcode_as_u8(ADD)),
+        (25, get_opcode_as_u8(JMP)),
+        (26, low3),  // low
+        (27, high3), // high
         (1105, 172),
     ]
 }

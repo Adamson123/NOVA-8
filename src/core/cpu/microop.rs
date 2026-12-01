@@ -58,5 +58,14 @@ pub enum MicroOp {
     PclLoadIfNotCarry,
     PchLoadIfNotCarry,
 
+    // SpIn,
+    // SpOut,
+    SplIn,
+    SplOut,
+    SphIn,
+    SphOut,
+    SpInc,
+    SpDec,
+
     Clr,
 }

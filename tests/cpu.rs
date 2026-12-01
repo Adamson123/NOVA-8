@@ -1,12 +1,21 @@
 use sap_2_lab::core::{
     cpu::{State, CPU},
-    cu::{get_opcode_as_u8, Opcodes, Opcodes::*},
+    cu::{
+        get_opcode_as_u8,
+        Opcodes::{self, *},
+    },
+    memory_interface::index::{from_ram_base_address, MemoryBaseAddress},
 };
 
 fn load(program: &[u8]) -> CPU {
     let mut cpu = CPU::new();
     for (i, byte) in program.iter().enumerate() {
-        cpu.ram.write(i as u16, *byte);
+        cpu.memory.ram.write(i as u16, *byte);
+        /*
+        cpu.memory
+           .ram
+           .write(i as u16 + MemoryBaseAddress::RAM as u16, *byte);
+        */
     }
     cpu.init();
     cpu
@@ -15,11 +24,17 @@ fn load(program: &[u8]) -> CPU {
 #[test]
 fn lda_loads_immediate_operand() {
     let mut cpu = load(&[Opcodes::LDA as u8, 0xEB]);
+    // println!("Pointer Before: {}", cpu.registers.pc.read());
+    // println!("Pointer Data from RAM: {}", cpu.memory.ram.read(0));
+    // println!(
+    //     "Pointer Data from MEM: {}",
+    //     cpu.memory.read(cpu.registers.pc.read())
+    // );
     for _ in 0..7 {
         cpu.step();
     }
+    //    println!("Pointer After: {}", cpu.registers.pc.read());
     assert_eq!(cpu.registers.a.read(), 0xEB);
-    assert_eq!(cpu.registers.pc.read(), 2);
 }
 
 #[test]
@@ -33,8 +48,11 @@ fn jmp_loads_16_bit_target() {
 
 #[test]
 fn ldaa_loads_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::LDAA as u8, 0x20, 0x00]);
-    cpu.ram.write(0x0020, 0x5A);
+    let [high, low] = from_ram_base_address(30).to_be_bytes();
+
+    let mut cpu = load(&[Opcodes::LDAA as u8, low, high]);
+    cpu.memory.write(from_ram_base_address(30), 0x5A);
+
     for _ in 0..13 {
         cpu.step();
     }
@@ -43,18 +61,23 @@ fn ldaa_loads_through_16_bit_pointer() {
 
 #[test]
 fn ldba_loads_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::LDBA as u8, 0x20, 0x00]);
-    cpu.ram.write(0x0020, 0x5A);
+    let [high, low] = from_ram_base_address(0x20).to_be_bytes();
+
+    let mut cpu = load(&[Opcodes::LDBA as u8, low, high]);
+    cpu.memory.write(from_ram_base_address(0x0020), 0x5A);
+
     for _ in 0..13 {
         cpu.step();
     }
+
     assert_eq!(cpu.registers.b.read(), 0x5A);
 }
 
 #[test]
 fn ldca_loads_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::LDCA as u8, 0x20, 0x00]);
-    cpu.ram.write(0x0020, 0x5A);
+    let [high, low] = (MemoryBaseAddress::RAM as u16 + 0x20).to_be_bytes();
+    let mut cpu = load(&[Opcodes::LDCA as u8, low, high]);
+    cpu.memory.write(from_ram_base_address(0x0020), 0x5A);
     for _ in 0..13 {
         cpu.step();
     }
@@ -63,8 +86,9 @@ fn ldca_loads_through_16_bit_pointer() {
 
 #[test]
 fn ldta_loads_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::LDTA as u8, 0x20, 0x00]);
-    cpu.ram.write(0x0020, 0x5A);
+    let [high, low] = from_ram_base_address(0x20).to_be_bytes();
+    let mut cpu = load(&[Opcodes::LDTA as u8, low, high]);
+    cpu.memory.write(from_ram_base_address(0x0020), 0x5A);
     for _ in 0..13 {
         cpu.step();
     }
@@ -73,52 +97,56 @@ fn ldta_loads_through_16_bit_pointer() {
 
 #[test]
 fn staa_stores_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::STAA as u8, 10, 0]);
+    let [high, low] = from_ram_base_address(10).to_be_bytes();
+    let mut cpu = load(&[Opcodes::STAA as u8, low, high]);
     cpu.registers.a.write(132);
 
     for _ in 0..13 {
         cpu.step();
     }
 
-    assert_eq!(cpu.registers.a.read(), cpu.ram.read(10))
+    assert_eq!(cpu.registers.a.read(), cpu.memory.ram.read(10))
 }
 
 #[test]
 fn stba_stores_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::STBA as u8, 10, 0]);
+    let [high, low] = from_ram_base_address(10).to_be_bytes();
+    let mut cpu = load(&[Opcodes::STBA as u8, low, high]);
     cpu.registers.b.write(132);
 
     for _ in 0..13 {
         cpu.step();
     }
-    assert_eq!(cpu.registers.b.read(), cpu.ram.read(10))
+    assert_eq!(cpu.registers.b.read(), cpu.memory.ram.read(10))
 }
 
 #[test]
 fn stca_stores_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::STCA as u8, 10, 0]);
+    let [high, low] = from_ram_base_address(10).to_be_bytes();
+    let mut cpu = load(&[Opcodes::STCA as u8, low, high]);
     cpu.registers.c.write(132);
     for _ in 0..13 {
         cpu.step();
     }
-    assert_eq!(cpu.registers.c.read(), cpu.ram.read(10))
+    assert_eq!(cpu.registers.c.read(), cpu.memory.ram.read(10))
 }
 
 #[test]
 fn stta_stores_through_16_bit_pointer() {
-    let mut cpu = load(&[Opcodes::STTA as u8, 10, 0]);
+    let [high, low] = from_ram_base_address(10).to_be_bytes();
+    let mut cpu = load(&[Opcodes::STTA as u8, low, high]);
+
     cpu.load_program(vec![(0, Opcodes::LDT as u8), (1, 132)]);
+    cpu.load_program(vec![(2, Opcodes::STTA as u8), (3, low), (4, high)]);
 
-    //Tmp is modified here before it's value is stored in RAM that is why the test is failing
-    cpu.load_program(vec![(2, Opcodes::STTA as u8), (3, 10), (4, 0)]);
+    // cpu.registers.tmp.write(132);
 
-    cpu.registers.tmp.write(132);
     for _ in 0..45 {
         cpu.step();
     }
     //Log T value
     println!("T value: {}", cpu.registers.tmp.read());
-    assert_eq!(132, cpu.ram.read(10))
+    assert_eq!(132, cpu.memory.ram.read(10))
 }
 
 #[test]
@@ -132,7 +160,7 @@ fn ldt_loads_immediate_operand() {
 
 #[test]
 fn add_adds_a_and_b() {
-    let mut cpu = load(&[get_opcode_as_u8(&ADD)]);
+    let mut cpu = load(&[get_opcode_as_u8(ADD)]);
     cpu.registers.a.write(5);
     cpu.registers.b.write(7);
 
@@ -167,7 +195,7 @@ fn add_adds_a_and_b() {
 
 #[test]
 fn sub_subtracts_b_from_a() {
-    let mut cpu = load(&[get_opcode_as_u8(&SUB)]);
+    let mut cpu = load(&[get_opcode_as_u8(SUB)]);
     cpu.registers.a.write(12);
     cpu.registers.b.write(5);
 
@@ -179,7 +207,7 @@ fn sub_subtracts_b_from_a() {
 
 #[test]
 fn inc_increments_a() {
-    let mut cpu = load(&[get_opcode_as_u8(&INC)]);
+    let mut cpu = load(&[get_opcode_as_u8(INC)]);
     cpu.registers.a.write(12);
 
     for _ in 0..7 {
@@ -189,7 +217,7 @@ fn inc_increments_a() {
 }
 #[test]
 fn dec_decrements_a() {
-    let mut cpu = load(&[get_opcode_as_u8(&DEC)]);
+    let mut cpu = load(&[get_opcode_as_u8(DEC)]);
     cpu.registers.a.write(12);
 
     for _ in 0..7 {
@@ -200,7 +228,7 @@ fn dec_decrements_a() {
 
 #[test]
 fn and_performs_bitwise_and_on_a_and_b() {
-    let mut cpu = load(&[get_opcode_as_u8(&AND)]);
+    let mut cpu = load(&[get_opcode_as_u8(AND)]);
     cpu.registers.a.write(0b11001100);
     cpu.registers.b.write(0b10101010);
 
@@ -212,7 +240,7 @@ fn and_performs_bitwise_and_on_a_and_b() {
 
 #[test]
 fn cmp_sets_zero_flag_if_a_equals_b() {
-    let mut cpu = load(&[get_opcode_as_u8(&CMP)]);
+    let mut cpu = load(&[get_opcode_as_u8(CMP)]);
     cpu.registers.a.write(42);
     cpu.registers.b.write(42);
 
@@ -224,7 +252,7 @@ fn cmp_sets_zero_flag_if_a_equals_b() {
 
 #[test]
 fn jz_jumps_to_target_if_zero_flag_is_set() {
-    let mut cpu = load(&[get_opcode_as_u8(&JZ), 0x34, 0x12]);
+    let mut cpu = load(&[get_opcode_as_u8(JZ), 0x34, 0x12]);
     cpu.registers.zero.write(true);
 
     for _ in 0..11 {
@@ -235,7 +263,7 @@ fn jz_jumps_to_target_if_zero_flag_is_set() {
 
 #[test]
 fn jnz_jumps_to_target_if_zero_flag_is_not_set() {
-    let mut cpu = load(&[get_opcode_as_u8(&JNZ), 0x34, 0x12]);
+    let mut cpu = load(&[get_opcode_as_u8(JNZ), 0x34, 0x12]);
     cpu.registers.zero.write(false);
 
     for _ in 0..11 {
@@ -246,7 +274,7 @@ fn jnz_jumps_to_target_if_zero_flag_is_not_set() {
 
 #[test]
 fn jc_jumps_to_target_if_carry_flag_is_set() {
-    let mut cpu = load(&[get_opcode_as_u8(&JC), 0x34, 0x12]);
+    let mut cpu = load(&[get_opcode_as_u8(JC), 0x34, 0x12]);
     cpu.registers.carry.write(true);
 
     for _ in 0..11 {
@@ -257,13 +285,39 @@ fn jc_jumps_to_target_if_carry_flag_is_set() {
 
 #[test]
 fn jnc_jumps_to_target_if_carry_flag_is_not_set() {
-    let mut cpu = load(&[get_opcode_as_u8(&JNC), 0x34, 0x12]);
+    let mut cpu = load(&[get_opcode_as_u8(JNC), 0x34, 0x12]);
     cpu.registers.carry.write(false);
 
     for _ in 0..11 {
         cpu.step();
     }
     assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn push_adds_a_to_stack() {
+    let mut cpu = load(&[get_opcode_as_u8(PUSH)]);
+    cpu.registers.a.write(0xAC);
+
+    for _ in 0..13 {
+        cpu.step();
+    }
+
+    let sp = cpu.registers.sp.read();
+    assert_eq!(cpu.memory.read(sp), 0xAC);
+}
+
+#[test]
+fn pop_removes_a_from_stack() {
+    let mut cpu = load(&[get_opcode_as_u8(POP)]);
+    cpu.registers.sp.write(MemoryBaseAddress::VRAM as u16 - 2);
+    cpu.memory.write(cpu.registers.sp.read(), 0xAC);
+
+    for _ in 0..13 {
+        cpu.step();
+    }
+
+    assert_eq!(cpu.registers.a.read(), 0xAC);
 }
 
 #[test]

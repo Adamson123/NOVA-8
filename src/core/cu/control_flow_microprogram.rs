@@ -14,7 +14,7 @@ pub fn build_control_flow_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // JMP: the two operand bytes are the 16-bit target
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::JMP),
+        get_opcode_as_u8(Opcodes::JMP),
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())

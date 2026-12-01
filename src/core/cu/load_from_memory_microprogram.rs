@@ -11,7 +11,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     // LDAA: the two operand bytes are a pointer, then load A from that address
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDAA),
+        get_opcode_as_u8(Opcodes::LDAA),
         get_data_using_address_from_memory()
             .into_iter()
             .chain(vec![vec![MdrOut, AIn]])
@@ -21,7 +21,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //LDBA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDBA),
+        get_opcode_as_u8(Opcodes::LDBA),
         get_data_using_address_from_memory()
             .into_iter()
             .chain(vec![vec![MdrOut, BIn]])
@@ -31,7 +31,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //LDCA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDCA),
+        get_opcode_as_u8(Opcodes::LDCA),
         get_data_using_address_from_memory()
             .into_iter()
             .chain(vec![vec![MdrOut, CIn]])
@@ -41,7 +41,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 
     //LDTA
     microprogram.insert(
-        get_opcode_as_u8(&Opcodes::LDTA),
+        get_opcode_as_u8(Opcodes::LDTA),
         get_data_using_address_from_memory()
             .into_iter()
             .chain(vec![vec![MdrOut, TmpIn]])

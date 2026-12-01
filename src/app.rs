@@ -19,7 +19,7 @@ pub fn App() -> Element {
 
         p { class: "text-purple-500", "Program Counter : {machine.pc}" }
         p { class: "text-yellow-500", "Sequencer : {machine.seq}" }
-        p { class: "text-green-500", "Opcode : {machine.opcode}" }
+        p { class: "text-green-500", "Opcodes : {machine.opcode}" }
         p { class: "text-green-500", "Register A : {machine.a}" }
         p { class: "text-blue-500", "Register B : {machine.b}" }
         p { class: "text-red-500", "Register C : {machine.c}" }
