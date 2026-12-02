@@ -4442,7 +4442,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sap-2-lab"
+name = "sap-2-extended"
 version = "0.1.0"
 dependencies = [
  "dioxus",

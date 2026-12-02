@@ -2,7 +2,7 @@ use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use crate::programs::demo_program;
 use dioxus::prelude::*;
-use sap_2_lab::core::{cpu::CPU, registers::*};
+use sap_2_extended::core::{cpu::CPU, registers::*};
 pub struct Machine {
     pub seq: Signal<usize>,
     pub pc: Signal<u16>,

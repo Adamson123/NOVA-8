@@ -3,7 +3,7 @@
 [web.app]
 
 # HTML title tag content
-title = "sap-2-lab"
+title = "SAP-2 Extended"
 
 # include `assets` in web platform
 [web.resource]

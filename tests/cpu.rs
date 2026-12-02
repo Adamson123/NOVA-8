@@ -1,4 +1,4 @@
-use sap_2_lab::core::{
+use sap_2_extended::core::{
     cpu::{State, CPU},
     cu::{
         get_opcode_as_u8,
