@@ -4,7 +4,7 @@ use crate::core::{
         MicroOp,
     },
     memory_interface::index::MemoryBaseAddress,
-    registers::Registers,
+    registers::*,
 };
 
 impl CPU {
@@ -21,11 +21,11 @@ impl CPU {
     }
 
     pub fn pcl_in(&mut self) {
-        self.registers.pc.write_to_pcl(self.wbus.read_u8());
+        self.registers.pc.write_to_low(self.wbus.read_u8());
     }
 
     pub fn pch_in(&mut self) {
-        self.registers.pc.write_to_pch(self.wbus.read_u8());
+        self.registers.pc.write_to_high(self.wbus.read_u8());
     }
 
     pub fn mar_in(&mut self) {
@@ -33,11 +33,11 @@ impl CPU {
     }
 
     pub fn marl_in(&mut self) {
-        self.registers.mar.write_to_marl(self.wbus.read_u8());
+        self.registers.mar.write_to_low(self.wbus.read_u8());
     }
 
     pub fn marh_in(&mut self) {
-        self.registers.mar.write_to_marh(self.wbus.read_u8());
+        self.registers.mar.write_to_high(self.wbus.read_u8());
     }
 
     pub fn ram_in(&mut self) {
@@ -95,11 +95,11 @@ impl CPU {
     }
 
     pub fn tr_in(&mut self) {
-        self.registers.tr.write(self.wbus.read_u8());
+        self.registers.tr.write(self.wbus.read());
     }
 
     pub fn tr_out(&mut self) {
-        self.wbus.write_u8(self.registers.tr.read());
+        self.wbus.write(self.registers.tr.read());
     }
 
     pub fn alu_add(&mut self) {
@@ -199,49 +199,49 @@ impl CPU {
 
     pub fn pcl_load_if_zero(&mut self) {
         if self.registers.zero.read() {
-            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+            self.registers.pc.write_to_low(self.wbus.read_u8());
         }
     }
 
     pub fn pch_load_if_zero(&mut self) {
         if self.registers.zero.read() {
-            self.registers.pc.write_to_pch(self.wbus.read_u8());
+            self.registers.pc.write_to_high(self.wbus.read_u8());
         }
     }
 
     pub fn pcl_load_if_not_zero(&mut self) {
         if !self.registers.zero.read() {
-            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+            self.registers.pc.write_to_low(self.wbus.read_u8());
         }
     }
 
     pub fn pch_load_if_not_zero(&mut self) {
         if !self.registers.zero.read() {
-            self.registers.pc.write_to_pch(self.wbus.read_u8());
+            self.registers.pc.write_to_high(self.wbus.read_u8());
         }
     }
 
     pub fn pcl_load_if_carry(&mut self) {
         if self.registers.carry.read() {
-            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+            self.registers.pc.write_to_low(self.wbus.read_u8());
         }
     }
 
     pub fn pch_load_if_carry(&mut self) {
         if self.registers.carry.read() {
-            self.registers.pc.write_to_pch(self.wbus.read_u8());
+            self.registers.pc.write_to_high(self.wbus.read_u8());
         }
     }
 
     pub fn pcl_load_if_not_carry(&mut self) {
         if !self.registers.carry.read() {
-            self.registers.pc.write_to_pcl(self.wbus.read_u8());
+            self.registers.pc.write_to_low(self.wbus.read_u8());
         }
     }
 
     pub fn pch_load_if_not_carry(&mut self) {
         if !self.registers.carry.read() {
-            self.registers.pc.write_to_pch(self.wbus.read_u8());
+            self.registers.pc.write_to_high(self.wbus.read_u8());
         }
     }
 
@@ -254,19 +254,19 @@ impl CPU {
     }
 
     pub fn spl_out(&mut self) {
-        self.wbus.write_u8(self.registers.sp.spl);
+        self.wbus.write_u8(self.registers.sp.read_low());
     }
 
     pub fn sph_out(&mut self) {
-        self.wbus.write_u8(self.registers.sp.sph);
+        self.wbus.write_u8(self.registers.sp.read_high());
     }
 
     pub fn spl_in(&mut self) {
-        self.registers.sp.write_to_spl(self.wbus.read_u8());
+        self.registers.sp.write_to_low(self.wbus.read_u8());
     }
 
     pub fn sph_in(&mut self) {
-        self.registers.sp.write_to_sph(self.wbus.read_u8());
+        self.registers.sp.write_to_high(self.wbus.read_u8());
     }
 
     pub fn clr(&mut self) {

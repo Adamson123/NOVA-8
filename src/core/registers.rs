@@ -1,113 +1,169 @@
 use crate::core::memory_interface::index::MemoryBaseAddress;
 
+pub trait Segmented16Bits {
+    fn read_high(&self) -> u8;
+    fn read_low(&self) -> u8;
+    fn write_to_low(&mut self, val: u8);
+    fn write_to_high(&mut self, val: u8);
+
+    fn write(&mut self, val: u16) {
+        let [high, low] = val.to_be_bytes();
+        self.write_to_high(high);
+        self.write_to_low(low);
+    }
+    fn read(&self) -> u16 {
+        u16::from_be_bytes([self.read_high(), self.read_low()])
+    }
+}
+
 pub struct PC {
-    pub pcl: u8,
-    pub pch: u8,
+    pub low: u8,
+    pub high: u8,
 }
 
 impl PC {
     pub fn increment(&mut self) {
-        let (pcl, carry) = self.pcl.overflowing_add(1);
+        let (low, carry) = self.low.overflowing_add(1);
 
-        self.pcl = pcl;
+        self.low = low;
 
         if carry {
-            self.pch = self.pch.wrapping_add(1);
+            self.high = self.high.wrapping_add(1);
         }
     }
 
-    pub fn write(&mut self, val: u16) {
-        // self.memory = val;
-        let [pch, pcl] = val.to_be_bytes();
+    pub fn new() -> Self {
+        PC { low: 0, high: 0 }
+    }
+}
 
-        self.pcl = pcl;
-        self.pch = pch;
+impl Segmented16Bits for PC {
+    fn read_high(&self) -> u8 {
+        self.high
     }
 
-    pub fn write_to_pcl(&mut self, val: u8) {
-        self.pcl = val;
+    fn read_low(&self) -> u8 {
+        self.low
     }
 
-    pub fn write_to_pch(&mut self, val: u8) {
-        self.pch = val;
+    fn write_to_low(&mut self, val: u8) {
+        self.low = val;
     }
 
-    pub fn read(&self) -> u16 {
-        u16::from_be_bytes([self.pch, self.pcl])
+    fn write_to_high(&mut self, val: u8) {
+        self.high = val;
     }
 }
 
 pub struct MAR {
-    pub marl: u8,
-    pub marh: u8,
+    pub low: u8,
+    pub high: u8,
 }
 
 impl MAR {
-    pub fn write(&mut self, val: u16) {
-        // self.memory = val;
-        let [high, pcl] = val.to_be_bytes();
+    pub fn new() -> Self {
+        MAR { low: 0, high: 0 }
+    }
+}
 
-        self.marh = high;
-        self.marl = pcl;
+impl Segmented16Bits for MAR {
+    fn read_high(&self) -> u8 {
+        self.high
     }
 
-    pub fn write_to_marl(&mut self, val: u8) {
-        self.marl = val;
+    fn read_low(&self) -> u8 {
+        self.low
     }
 
-    pub fn write_to_marh(&mut self, val: u8) {
-        self.marh = val;
+    fn write_to_low(&mut self, val: u8) {
+        self.low = val;
     }
 
-    pub fn read(&self) -> u16 {
-        u16::from_be_bytes([self.marh, self.marl])
+    fn write_to_high(&mut self, val: u8) {
+        self.high = val;
     }
 }
 
 pub struct SP {
-    pub spl: u8,
-    pub sph: u8,
+    pub low: u8,
+    pub high: u8,
 }
 
 impl SP {
-    pub fn write(&mut self, val: u16) {
-        // self.memory = val;
-        let [high, pcl] = val.to_be_bytes();
-
-        self.sph = high;
-        self.spl = pcl;
+    pub fn new() -> Self {
+        SP { low: 0, high: 0 }
     }
 
-    pub fn write_to_spl(&mut self, val: u8) {
-        self.spl = val;
-    }
-
-    pub fn write_to_sph(&mut self, val: u8) {
-        self.sph = val;
-    }
-
-    pub fn read(&self) -> u16 {
-        u16::from_be_bytes([self.sph, self.spl])
+    pub fn from(val: u16) -> Self {
+        let [high, low] = val.to_be_bytes();
+        SP { low, high }
     }
 
     pub fn increment(&mut self) {
-        let (spl, carry) = self.spl.overflowing_add(1);
+        let (low, carry) = self.low.overflowing_add(1);
 
-        self.spl = spl;
+        self.low = low;
 
         if carry {
-            self.sph = self.sph.wrapping_add(1);
+            self.high = self.high.wrapping_add(1);
         }
     }
 
     pub fn decrement(&mut self) {
-        let (spl, borrow) = self.spl.overflowing_sub(1);
+        let (low, borrow) = self.low.overflowing_sub(1);
 
-        self.spl = spl;
+        self.low = low;
 
         if borrow {
-            self.sph = self.sph.wrapping_sub(1);
+            self.high = self.high.wrapping_sub(1);
         }
+    }
+}
+
+impl Segmented16Bits for SP {
+    fn read_high(&self) -> u8 {
+        self.high
+    }
+
+    fn read_low(&self) -> u8 {
+        self.low
+    }
+
+    fn write_to_low(&mut self, val: u8) {
+        self.low = val;
+    }
+
+    fn write_to_high(&mut self, val: u8) {
+        self.high = val;
+    }
+}
+
+pub struct TR {
+    pub low: u8,
+    pub high: u8,
+}
+
+impl TR {
+    pub fn new() -> Self {
+        TR { low: 0, high: 0 }
+    }
+}
+
+impl Segmented16Bits for TR {
+    fn read_high(&self) -> u8 {
+        self.high
+    }
+
+    fn read_low(&self) -> u8 {
+        self.low
+    }
+
+    fn write_to_low(&mut self, val: u8) {
+        self.low = val;
+    }
+
+    fn write_to_high(&mut self, val: u8) {
+        self.high = val;
     }
 }
 
@@ -145,9 +201,9 @@ pub struct Registers {
     pub pc: PC,
     pub mar: MAR,
     pub sp: SP,
+    pub tr: TR,
     pub mdr: EightBitRegister,
     pub ir: EightBitRegister,
-    pub tr: EightBitRegister,
 
     //General purpose registers
     pub a: EightBitRegister,
@@ -164,14 +220,13 @@ pub struct Registers {
 impl Registers {
     pub fn new() -> Self {
         let eight_bit_register = EightBitRegister { memory: 0 };
-        let mut sp = SP { spl: 0, sph: 0 };
-        sp.write(MemoryBaseAddress::VRAM as u16 - 1);
+
         Registers {
-            pc: PC { pcl: 0, pch: 0 },
-            mar: MAR { marl: 0, marh: 0 },
-            sp,
+            pc: PC::new(),
+            mar: MAR::new(),
+            sp: SP::from(MemoryBaseAddress::VRAM as u16 - 1),
             mdr: eight_bit_register.clone(),
-            tr: eight_bit_register.clone(),
+            tr: TR::new(),
 
             ir: eight_bit_register.clone(),
             a: eight_bit_register.clone(),

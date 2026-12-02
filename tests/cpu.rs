@@ -5,6 +5,7 @@ use sap_2_lab::core::{
         Opcodes::{self, *},
     },
     memory_interface::index::{from_ram_base_address, MemoryBaseAddress},
+    registers::*,
 };
 
 fn load(program: &[u8]) -> CPU {
