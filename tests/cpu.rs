@@ -322,6 +322,59 @@ fn pop_removes_a_from_stack() {
 }
 
 #[test]
+fn call_calls_a_function() {
+    let mut cpu = load(&[get_opcode_as_u8(CALL), 0x34, 0x12]);
+
+    for _ in 0..24 {
+        cpu.step();
+    }
+
+    //Only correct if loop end range from (21-24), if it get past 24, then the test will fail because pc will be modified by the next instruction
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn call_pushes_return_address_to_stack() {
+    let mut cpu = load(&[get_opcode_as_u8(CALL), 0x34, 0x12]);
+
+    println!("SP BEFORE CALL: {}", cpu.registers.sp.read());
+    let return_address = cpu.registers.pc.read() + 3; // The return address is the address of the instruction after the CALL instruction
+    for _ in 0..19 {
+        cpu.step();
+    }
+
+    println!("SP AFTER CALL: {}", cpu.registers.sp.read());
+
+    let sp = cpu.registers.sp.read();
+
+    println!("RETURN ADDRESS LOW in hex: 0x{:02X}", cpu.memory.read(sp));
+    println!(
+        "RETURN ADDRESS HIGH as hex: 0x{:02X}",
+        cpu.memory.read(sp + 1)
+    );
+    println!("Actual RETURN ADDRESS: 0x{:04X}", return_address);
+
+    let [high, low] = return_address.to_be_bytes();
+    assert_eq!(cpu.memory.read(sp), low);
+    assert_eq!(cpu.memory.read(sp + 1), high);
+}
+
+#[test]
+fn ret_returns_from_a_function() {
+    let mut cpu = load(&[get_opcode_as_u8(RET)]);
+    cpu.registers.sp.write(MemoryBaseAddress::VRAM as u16 - 2);
+    cpu.memory.write(cpu.registers.sp.read(), 0x34);
+    cpu.memory.write(cpu.registers.sp.read() + 1, 0x12);
+
+    for _ in 0..13 {
+        cpu.step();
+    }
+
+    // The return address is the address of the instruction after the CALL instruction
+    assert_eq!(cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
 fn init_resets_cpu_state() {
     let mut cpu = CPU::new();
     cpu.registers.a.write(0xAA);

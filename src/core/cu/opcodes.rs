@@ -57,6 +57,10 @@ pub enum Opcodes {
     JNC = 28, // 3 bytes
     JZ = 29,  // 3 bytes
     JNZ = 30, // 3 bytes
+
+    // Function calls
+    CALL = 34, // 3 bytes
+    RET = 35,  // 1 byte
 }
 
 pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
@@ -95,5 +99,7 @@ pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
         Opcodes::PUSH => 31,
         Opcodes::POP => 32,
         Opcodes::HLT => 33,
+        Opcodes::CALL => 34,
+        Opcodes::RET => 35,
     }
 }

@@ -28,6 +28,14 @@ impl CPU {
         self.registers.pc.write_to_high(self.wbus.read_u8());
     }
 
+    pub fn pcl_out(&mut self) {
+        self.wbus.write_u8(self.registers.pc.read_low());
+    }
+
+    pub fn pch_out(&mut self) {
+        self.wbus.write_u8(self.registers.pc.read_high());
+    }
+
     pub fn mar_in(&mut self) {
         self.registers.mar.write(self.wbus.read());
     }
@@ -100,6 +108,22 @@ impl CPU {
 
     pub fn tr_out(&mut self) {
         self.wbus.write(self.registers.tr.read());
+    }
+
+    pub fn trl_in(&mut self) {
+        self.registers.tr.write_to_low(self.wbus.read_u8());
+    }
+
+    pub fn trh_in(&mut self) {
+        self.registers.tr.write_to_high(self.wbus.read_u8());
+    }
+
+    pub fn trl_out(&mut self) {
+        self.wbus.write_u8(self.registers.tr.read_low());
+    }
+
+    pub fn trh_out(&mut self) {
+        self.wbus.write_u8(self.registers.tr.read_high());
     }
 
     pub fn alu_add(&mut self) {
@@ -280,6 +304,8 @@ impl CPU {
             MicroOp::PcInc => self.pc_inc(),
             MicroOp::PclIn => self.pcl_in(),
             MicroOp::PchIn => self.pch_in(),
+            MicroOp::PclOut => self.pcl_out(),
+            MicroOp::PchOut => self.pch_out(),
 
             MicroOp::MarIn => self.mar_in(),
             MicroOp::MarhIn => self.marh_in(),
@@ -292,6 +318,10 @@ impl CPU {
 
             MicroOp::TrIn => self.tr_in(),
             MicroOp::TrOut => self.tr_out(),
+            MicroOp::TrlIn => self.trl_in(),
+            MicroOp::TrhIn => self.trh_in(),
+            MicroOp::TrlOut => self.trl_out(),
+            MicroOp::TrhOut => self.trh_out(),
 
             MicroOp::AIn => self.a_in(),
             MicroOp::AOut => self.a_out(),

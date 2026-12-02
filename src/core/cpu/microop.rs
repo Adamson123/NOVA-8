@@ -5,6 +5,8 @@ pub enum MicroOp {
     PcInc,
     PclIn,
     PchIn,
+    PclOut,
+    PchOut,
 
     MarIn,
     MarlIn,
@@ -29,6 +31,10 @@ pub enum MicroOp {
 
     TrIn,
     TrOut,
+    TrlIn,
+    TrhIn,
+    TrlOut,
+    TrhOut,
 
     RamIn,
     RamOut,
