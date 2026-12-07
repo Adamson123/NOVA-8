@@ -325,11 +325,12 @@ fn pop_removes_a_from_stack() {
 fn call_calls_a_function() {
     let mut cpu = load(&[get_opcode_as_u8(CALL), 0x34, 0x12]);
 
-    for _ in 0..24 {
+    //(19-21)
+    for _ in 0..19 {
         cpu.step();
     }
 
-    //Only correct if loop end range from (21-24), if it get past 24, then the test will fail because pc will be modified by the next instruction
+    //Only correct if loop end range from (19-21), if it get pass 21, then the test will fail because pc will be modified by the next instruction
     assert_eq!(cpu.registers.pc.read(), 0x1234);
 }
 
@@ -366,7 +367,8 @@ fn ret_returns_from_a_function() {
     cpu.memory.write(cpu.registers.sp.read(), 0x34);
     cpu.memory.write(cpu.registers.sp.read() + 1, 0x12);
 
-    for _ in 0..13 {
+    //(8-12)
+    for _ in 0..8 {
         cpu.step();
     }
 

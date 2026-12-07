@@ -269,6 +269,14 @@ impl CPU {
         }
     }
 
+    pub fn sp_in(&mut self) {
+        self.registers.sp.write(self.wbus.read());
+    }
+
+    pub fn sp_out(&mut self) {
+        self.wbus.write(self.registers.sp.read());
+    }
+
     pub fn sp_inc(&mut self) {
         self.registers.sp.increment();
     }
@@ -363,6 +371,8 @@ impl CPU {
             MicroOp::PclLoadIfNotCarry => self.pcl_load_if_not_carry(),
             MicroOp::PchLoadIfNotCarry => self.pch_load_if_not_carry(),
 
+            MicroOp::SpIn => self.sp_in(),
+            MicroOp::SpOut => self.sp_out(),
             MicroOp::SplIn => self.spl_in(),
             MicroOp::SplOut => self.spl_out(),
             MicroOp::SpInc => self.sp_inc(),
