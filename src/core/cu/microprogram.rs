@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::MicroOp::{self},
-    cu::*,
-};
+use crate::{computer::MicroOp, core::cu::*};
 
 /// Builds the opcode -> microsteps table.
 pub fn build() -> HashMap<u8, Vec<Vec<MicroOp>>> {

@@ -1,15 +1,15 @@
-use sap_2_extended::core::cpu::{State, CPU};
+use sap_2_extended::{computer::Computer, core::cpu::State};
 
 #[test]
 fn init_resets_cpu_state() {
-    let mut cpu = CPU::new();
-    cpu.registers.a.write(0xAA);
-    cpu.sequencer.increment();
-    cpu.state = State::Stopped;
+    let mut computer = Computer::new();
+    computer.cpu.registers.a.write(0xAA);
+    computer.cpu.sequencer.increment();
+    computer.state = State::Stopped;
 
-    cpu.init();
+    computer.init();
 
-    assert_eq!(cpu.registers.a.read(), 0);
-    assert_eq!(cpu.sequencer.read(), 0);
-    assert!(matches!(cpu.state, State::Running));
+    assert_eq!(computer.cpu.registers.a.read(), 0);
+    assert_eq!(computer.cpu.sequencer.read(), 0);
+    assert!(matches!(computer.state, State::Running));
 }

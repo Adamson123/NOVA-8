@@ -1,6 +1,6 @@
 use std::ptr::NonNull;
 
-use crate::core::memory_interface::index::MemoryBaseAddress;
+use crate::memory::index::MemoryBaseAddress;
 
 pub struct VRAM {
     pub memory: NonNull<u8>,

@@ -3,7 +3,7 @@ use std::{
     ptr::NonNull,
 };
 
-use crate::core::memory_interface::{ram::RAM, rom::ROM, vram::VRAM};
+use crate::memory::{ram::RAM, rom::ROM, vram::VRAM};
 
 #[repr(u16)]
 pub enum MemoryBaseAddress {

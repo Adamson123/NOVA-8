@@ -1,10 +1,11 @@
 use std::collections::HashMap;
 
 use crate::core::{
-    cpu::MicroOp::{self, self::*},
     cu::utils::{clr_sequence, load_data_from_mem_into_mar_sequence},
     cu::{get_opcode_as_u8, Opcodes},
 };
+
+use crate::computer::MicroOp::{self, self::*};
 
 pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     let mut microprogram = HashMap::new();

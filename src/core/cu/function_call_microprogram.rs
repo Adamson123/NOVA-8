@@ -1,23 +1,14 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::MicroOp::{self, *},
-    cu::{
-        get_opcode_as_u8,
-        utils::{clr_sequence, fetch_sequence, read_ram_sequence},
-        Opcodes,
-    },
+use crate::computer::MicroOp::{self, self::*};
+use crate::core::cu::{
+    get_opcode_as_u8,
+    utils::{clr_sequence, fetch_sequence, read_ram_sequence},
+    Opcodes,
 };
 
 pub fn build_function_call_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
     let mut microprogram: HashMap<u8, Vec<Vec<MicroOp>>> = HashMap::new();
-
-    /*
-    0 op 1
-    1 ope 2
-    2 ope 3
-    3 ret addr
-     */
 
     //Problem bec
     microprogram.insert(
@@ -28,10 +19,9 @@ pub fn build_function_call_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
             .chain(vec![vec![MdrOut, TrlIn]])
             .chain(read_ram_sequence())
             .chain(vec![vec![MdrOut, TrhIn]])
-            //   .chain(read_ram_sequence()) //holding low byte of return addr
             .chain(vec![
-                vec![SpDec],         // Decrement the stack pointer
-                vec![SpOut, MarIn],  // Load the stack pointer into MAR
+                vec![SpDec], // Decrement the stack pointer
+                vec![SpOut, MarIn],
                 vec![PchOut, MdrIn], // Load the high byte of the program counter into MDR
                 vec![RamIn], // Write the high byte of the program counter to RAM at the address in MAR
                 vec![SpDec], // Decrement the stack pointer

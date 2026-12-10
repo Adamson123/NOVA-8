@@ -1,9 +1,12 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::MicroOp::{self, self::*},
-    cu::utils::{clr_sequence, load_data_from_mem_into_mar_sequence},
-    cu::{get_opcode_as_u8, Opcodes},
+use crate::{
+    computer::{MicroOp, MicroOp::*},
+    core::cu::{
+        get_opcode_as_u8,
+        utils::{clr_sequence, load_data_from_mem_into_mar_sequence},
+        Opcodes,
+    },
 };
 
 pub fn build_store_to_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {

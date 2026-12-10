@@ -1,4 +1,4 @@
-use crate::core::memory_interface::index::MemoryBaseAddress;
+use crate::memory::index::MemoryBaseAddress;
 
 pub trait Segmented16Bits {
     fn read_high(&self) -> u8;

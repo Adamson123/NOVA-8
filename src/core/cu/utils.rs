@@ -1,4 +1,4 @@
-use crate::core::cpu::MicroOp::{self, self::*};
+use crate::computer::MicroOp::{self, self::*};
 
 pub fn fetch_sequence() -> Vec<Vec<MicroOp>> {
     vec![

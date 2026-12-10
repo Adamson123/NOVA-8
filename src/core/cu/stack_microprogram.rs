@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::{MicroOp, MicroOp::*},
-    cu::{
+use crate::{
+    computer::MicroOp::{self, self::*},
+    core::cu::{
         get_opcode_as_u8,
         utils::{clr_sequence, fetch_sequence},
         Opcodes,

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
+use crate::computer::MicroOp::{self, self::*};
 use crate::core::{
-    cpu::MicroOp::{self},
     cu::utils::{clr_sequence, fetch_sequence},
     cu::{get_opcode_as_u8, Opcodes},
 };

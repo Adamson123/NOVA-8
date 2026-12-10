@@ -2,7 +2,7 @@ use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use crate::programs::demo_program;
 use dioxus::prelude::*;
-use sap_2_extended::core::{cpu::CPU, registers::*};
+use sap_2_extended::{computer::index::Computer, core::cpu::registers::*};
 pub struct Machine {
     pub seq: Signal<usize>,
     pub pc: Signal<u16>,
@@ -13,7 +13,7 @@ pub struct Machine {
 }
 
 pub fn use_machine() -> Machine {
-    let cpu = use_hook(|| Rc::new(RefCell::new(CPU::new())));
+    let computer = use_hook(|| Rc::new(RefCell::new(Computer::new())));
 
     let mut seq = use_signal(|| 0usize);
     let mut pc = use_signal(|| 0u16);
@@ -23,11 +23,11 @@ pub fn use_machine() -> Machine {
     let mut opcode = use_signal(|| 0u8);
 
     use_hook(|| {
-        let cpu = cpu.clone();
-        cpu.borrow_mut().init();
+        let computer = computer.clone();
+        computer.borrow_mut().init();
 
         {
-            let mut machine = cpu.borrow_mut();
+            let mut machine = computer.borrow_mut();
             machine.init();
             machine.load_program(demo_program());
             //  machine.state = State::Running;
@@ -37,15 +37,15 @@ pub fn use_machine() -> Machine {
             loop {
                 tokio::time::sleep(Duration::from_millis(100)).await;
                 let (seq_val, a_val, b_val, c_val, pc_val, opcode_val) = {
-                    let mut cpu = cpu.borrow_mut();
-                    cpu.step();
+                    let mut computer = computer.borrow_mut();
+                    computer.step();
                     (
-                        cpu.sequencer.read(),
-                        cpu.registers.a.read(),
-                        cpu.registers.b.read(),
-                        cpu.registers.c.read(),
-                        cpu.registers.pc.read(),
-                        cpu.registers.ir.read(),
+                        computer.cpu.sequencer.read(),
+                        computer.cpu.registers.a.read(),
+                        computer.cpu.registers.b.read(),
+                        computer.cpu.registers.c.read(),
+                        computer.cpu.registers.pc.read(),
+                        computer.cpu.registers.ir.read(),
                     )
                 };
 

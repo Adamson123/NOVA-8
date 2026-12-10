@@ -1,9 +1,6 @@
-use std::{
-    alloc::{alloc_zeroed, dealloc, handle_alloc_error, Layout},
-    ptr::NonNull,
-};
+use std::ptr::NonNull;
 
-use crate::core::memory_interface::index::MemoryBaseAddress;
+use crate::memory::index::MemoryBaseAddress;
 
 pub struct ROM {
     pub memory: NonNull<u8>,

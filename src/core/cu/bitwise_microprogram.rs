@@ -1,12 +1,10 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::{MicroOp, MicroOp::*},
-    cu::{
-        get_opcode_as_u8,
-        utils::{clr_sequence, fetch_sequence},
-        Opcodes,
-    },
+use crate::computer::MicroOp::{self, self::*};
+use crate::core::cu::{
+    get_opcode_as_u8,
+    utils::{clr_sequence, fetch_sequence},
+    Opcodes,
 };
 
 pub fn build_bitwise_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {

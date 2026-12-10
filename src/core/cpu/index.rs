@@ -1,6 +1,4 @@
-use crate::core::{
-    bus::WBus, cu::CU, memory_interface::index::MemoryInterface, registers::Registers,
-};
+use crate::core::{bus::WBus, cpu::registers::Registers, cu::CU};
 
 pub enum State {
     Running,
@@ -30,13 +28,10 @@ impl Sequencer {
 
 pub struct CPU {
     pub wbus: WBus,
-
     pub registers: Registers,
-
-    pub memory: MemoryInterface,
+    //    pub memory: MemoryInterface,
     pub cu: CU,
-
-    pub state: State,
+    // pub state: State,
     pub sequencer: Sequencer,
 }
 
@@ -45,10 +40,10 @@ impl CPU {
         CPU {
             wbus: WBus { data: 0 },
             registers: Registers::new(),
-            memory: MemoryInterface::new(),
+            //    memory: MemoryInterface::new(),
             cu: CU::new(),
             sequencer: Sequencer { state: 0 },
-            state: State::Stopped,
+            //  state: State::Stopped,
         }
     }
 }

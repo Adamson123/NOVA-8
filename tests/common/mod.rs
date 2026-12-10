@@ -1,20 +1,20 @@
 #![allow(dead_code)]
 
-use sap_2_extended::core::cpu::CPU;
+use sap_2_extended::computer::Computer;
 
-/// Load a program at RAM offset 0, then reset the CPU.
-pub fn load(program: &[u8]) -> CPU {
-    let mut cpu = CPU::new();
+/// Load a program at RAM offset 0, then reset the computer.
+pub fn load(program: &[u8]) -> Computer {
+    let mut computer = Computer::new();
     for (i, byte) in program.iter().enumerate() {
-        cpu.memory.ram.write(i as u16, *byte);
+        computer.memory.ram.write(i as u16, *byte);
     }
-    cpu.init();
-    cpu
+    computer.init();
+    computer
 }
 
-/// Step the CPU `steps` times.
-pub fn run(cpu: &mut CPU, steps: usize) {
+/// Step the computer `steps` times.
+pub fn run(computer: &mut Computer, steps: usize) {
     for _ in 0..steps {
-        cpu.step();
+        computer.step();
     }
 }

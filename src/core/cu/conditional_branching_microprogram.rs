@@ -1,12 +1,10 @@
 use std::collections::HashMap;
 
-use crate::core::{
-    cpu::MicroOp::{self, *},
-    cu::{
-        get_opcode_as_u8,
-        utils::{clr_sequence, load_data_from_mem_into_tr_sequence, read_ram_sequence},
-        Opcodes,
-    },
+use crate::computer::MicroOp::{self, self::*};
+use crate::core::cu::{
+    get_opcode_as_u8,
+    utils::{clr_sequence, load_data_from_mem_into_tr_sequence, read_ram_sequence},
+    Opcodes,
 };
 
 pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {

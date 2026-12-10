@@ -1,9 +1,6 @@
-use sap_2_extended::core::{
-    cu::{
-        get_opcode_as_u8,
-        Opcodes::{self, *},
-    },
-    memory_interface::index::from_ram_base_address,
+use sap_2_extended::{
+    core::cu::{get_opcode_as_u8, Opcodes::*},
+    memory::index::from_ram_base_address,
 };
 
 pub fn demo_program() -> Vec<(u16, u8)> {
