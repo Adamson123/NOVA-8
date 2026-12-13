@@ -10,6 +10,7 @@ pub struct ComputerComms {
     pub data_recv: mpsc::Receiver<u8>,
     pub input_port_send: mpsc::Sender<u8>,
     pub data_send: mpsc::Sender<u8>,
+    pub data_recieved_recv: mpsc::Receiver<()>,
     pub stop_device_send: mpsc::Sender<()>,
 }
 
@@ -19,6 +20,7 @@ pub struct DeviceComms {
     pub data_send: mpsc::Sender<u8>,
     pub input_port_recv: mpsc::Receiver<u8>,
     pub data_recv: mpsc::Receiver<u8>,
+    pub data_recieved_send: mpsc::Sender<()>,
     pub stop_device_recv: mpsc::Receiver<()>,
 }
 
@@ -46,6 +48,7 @@ impl Timer {
         let (input_port_send, input_port_recv) = mpsc::channel::<u8>();
         let (data_send, data_recv) = mpsc::channel::<u8>();
         let (dev_data_send, com_data_recv) = mpsc::channel::<u8>();
+        let (data_recieved_send, data_recieved_recv) = mpsc::channel::<()>();
 
         Timer {
             state: Some(TimerState {
@@ -62,6 +65,7 @@ impl Timer {
                 input_port_recv,
                 data_recv,
                 data_send: dev_data_send,
+                data_recieved_send,
             }),
             computer_comms: ComputerComms {
                 irq_recv,
@@ -70,8 +74,8 @@ impl Timer {
                 input_port_send,
                 data_send,
                 data_recv: com_data_recv,
+                data_recieved_recv,
             },
-
             thread: None,
             started: false,
         }
@@ -99,49 +103,59 @@ impl Timer {
                     Err(mpsc::RecvTimeoutError::Timeout) => {}
                 }
 
-                if state.enabled {
-                    println!("Enabled");
-
-                    if let Ok(in_port) = device_comms.input_port_recv.try_recv() {
-                        // // println!("PORT: {}", in_port);
-                        if in_port == 0x1 {
-                            let data = device_comms.data_recv.recv().unwrap();
-                            state.enabled = data > 0;
-                        }
-
-                        if in_port == 0x2 {
-                            let data = device_comms.data_recv.recv().unwrap();
-                            state.target = data;
-                            state.irq_sent = false;
-                            state.count = 0;
-                        }
-                    }
-
-                    if let Ok(out_port) = device_comms.output_port_recv.try_recv() {
-                        if out_port == 0x1 {
-                            let _ = device_comms.data_send.send(state.target);
-                        }
-                    }
-
-                    if state.count < state.target {
-                        state.count += 1;
-                    }
-
-                    if state.count == state.target && !state.irq_sent {
-                        println!("Interrupt!!! {}", state.target);
-                        let _ = device_comms.irq_send.send(state.h_index);
-                        state.irq_sent = true;
-                    }
-                }
-
                 if let Ok(in_port) = device_comms.input_port_recv.try_recv() {
-                    // println!("PORT: {}", in_port);
+                    //Enable/Disable Timer
                     if in_port == 0x1 {
                         let data = device_comms.data_recv.recv().unwrap();
                         state.enabled = data > 0;
+                        let _ = device_comms.data_recieved_send.send(());
+                        continue;
+                    }
+
+                    //Set target value
+                    if in_port == 0x2 {
+                        let data = device_comms.data_recv.recv().unwrap();
+                        println!("Input port 2 requested, receiving target: {}", data);
+                        state.target = data;
+                        state.irq_sent = false;
+                        state.count = 0;
+                        let _ = device_comms.data_recieved_send.send(());
+                        continue;
                     }
                 }
+
+                if let Ok(out_port) = device_comms.output_port_recv.try_recv() {
+                    //Output enable/disable state
+                    if out_port == 0x1 {
+                        println!(
+                            "Output port 1 requested, sending enabled state: {}",
+                            state.enabled
+                        );
+                        let _ = device_comms.data_send.send(state.enabled as u8);
+                    }
+
+                    //Output target value
+                    if out_port == 0x2 {
+                        println!("Output port 1 requested, sending target: {}", state.target);
+                        let _ = device_comms.data_send.send(state.target);
+                    }
+                }
+
+                if !state.enabled {
+                    continue;
+                }
+
+                if state.count < state.target {
+                    state.count += 1;
+                }
+
+                if state.count == state.target && !state.irq_sent {
+                    println!("Interrupt!!! {}", state.target);
+                    let _ = device_comms.irq_send.send(state.h_index);
+                    state.irq_sent = true;
+                }
             }
+
             state
         }));
 
@@ -170,8 +184,13 @@ impl Timer {
     pub fn input_data(&self, port: u8, data: u8) {
         let _ = self.computer_comms.input_port_send.send(port);
         let _ = self.computer_comms.data_send.send(data);
+    }
 
-        //thread::sleep(Duration::from_millis(1000));
+    pub fn input_data_blocking(&self, port: u8, data: u8) {
+        let _ = self.computer_comms.input_port_send.send(port);
+        let _ = self.computer_comms.data_send.send(data);
+
+        let _ = self.computer_comms.data_recieved_recv.recv();
     }
 }
 
@@ -179,6 +198,7 @@ impl Timer {
 fn interrupt_comm_test() {
     let mut timer = Timer::new(1);
     timer.start();
+
     //enable
     timer.input_data(0x1, 1);
 
@@ -192,9 +212,10 @@ fn interrupt_comm_test() {
 fn target_input_port_test() {
     let mut timer = Timer::new(1);
     timer.start();
+
     //enable
     timer.input_data(0x1, 1);
-
+    //set target
     timer.input_data(0x2, 24);
 
     if let Ok(_) = timer.computer_comms.irq_recv.recv() {
@@ -209,12 +230,13 @@ fn target_input_port_test() {
 fn target_output_port_test() {
     let mut timer = Timer::new(1);
     timer.start();
+
     //enable
     timer.input_data(0x1, 1);
-
+    //set target
     timer.input_data(0x2, 25);
 
-    let _ = timer.computer_comms.output_port_send.send(0x1);
+    let _ = timer.computer_comms.output_port_send.send(0x2);
     if let Ok(data) = timer.computer_comms.data_recv.recv() {
         assert_eq!(data, 25)
     }
