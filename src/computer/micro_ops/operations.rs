@@ -14,8 +14,17 @@ impl Computer {
         self.cpu.wbus.write_u8(val);
     }
 
-    pub fn clr(&mut self) {
-        self.cpu.sequencer.clear();
+    pub fn output(&mut self) {
+        //Output the value in the A register to the output port specified in the MDR register
+        self.input_into_devices(self.cpu.registers.mdr.read(), self.cpu.registers.a.read());
+    }
+
+    pub fn input(&mut self) {
+        if let Ok(data) = self.output_from_devices(self.cpu.registers.mdr.read()) {
+            self.cpu.registers.a.write(data);
+        } else {
+            //self.cpu.registers.exception.write(true);
+        }
     }
 
     pub fn execute(&mut self, op: &MicroOp) {
@@ -92,6 +101,9 @@ impl Computer {
             MicroOp::SpDec => self.sp_dec(),
             MicroOp::SphIn => self.sph_in(),
             MicroOp::SphOut => self.sph_out(),
+
+            MicroOp::OUTPUT => self.output(),
+            MicroOp::INPUT => self.input(),
 
             MicroOp::Clr => self.clr(),
         }

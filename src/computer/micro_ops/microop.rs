@@ -101,4 +101,7 @@ pub enum MicroOp {
     // Control Operations
     // ==========================================
     Clr,
+
+    OUTPUT,
+    INPUT,
 }

@@ -1,7 +1,9 @@
 mod common;
 
 use common::{load, run};
-use sap_2_extended::{computer::Computer, core::cu::Opcodes, memory::index::from_ram_base_address};
+use sap_2_extended::{
+    computer::Computer, core::cu::Opcodes, memory::index::from_main_program_base_address,
+};
 
 #[test]
 fn lda_loads_immediate_operand() {
@@ -18,7 +20,7 @@ fn ldt_loads_immediate_operand() {
 }
 
 fn assert_load_from_memory(opcode: u8, register: fn(&Computer) -> u8) {
-    let address = from_ram_base_address(0x20);
+    let address = from_main_program_base_address(0x20);
     let [high, low] = address.to_be_bytes();
 
     let mut computer = load(&[opcode, low, high]);

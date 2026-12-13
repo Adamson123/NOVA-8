@@ -1,4 +1,8 @@
 use crate::core::{bus::WBus, cpu::registers::Registers, cu::CU};
+use crate::{
+    core::cpu::registers::*,
+    memory::index::{InMemoryBaseAddress, MemoryBaseAddress},
+};
 
 pub enum State {
     Running,
@@ -45,5 +49,19 @@ impl CPU {
             sequencer: Sequencer { state: 0 },
             //  state: State::Stopped,
         }
+    }
+
+    /// Initialize the CPU
+    pub fn init(&mut self) {
+        self.wbus.write(0);
+        self.registers = Registers::new();
+        //TODO: Check on this
+        self.registers
+            .pc
+            .write(InMemoryBaseAddress::MainProgram as u16);
+        self.registers.sp.write(MemoryBaseAddress::VRAM as u16 - 1);
+        self.sequencer.clear();
+
+        //self.state = State::Running;
     }
 }

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::computer::MicroOp::{self, self::*};
+use crate::computer::MicroOp::{self};
 use crate::core::cu;
 
 pub struct CU {

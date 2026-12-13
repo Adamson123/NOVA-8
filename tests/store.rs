@@ -1,12 +1,14 @@
 mod common;
 
 use common::{load, run};
-use sap_2_extended::{computer::Computer, core::cu::Opcodes, memory::index::from_ram_base_address};
+use sap_2_extended::{
+    computer::Computer, core::cu::Opcodes, memory::index::from_main_program_base_address,
+};
 
 const VALUE: u8 = 132;
 
 fn assert_store(opcode: u8, set: fn(&mut Computer, u8)) {
-    let address = from_ram_base_address(10);
+    let address = from_main_program_base_address(10);
     let [high, low] = address.to_be_bytes();
 
     let mut computer = load(&[opcode, low, high]);
@@ -39,7 +41,7 @@ fn stca_stores_through_16_bit_pointer() {
 
 #[test]
 fn stta_stores_through_16_bit_pointer() {
-    let address = from_ram_base_address(10);
+    let address = from_main_program_base_address(10);
     let [high, low] = address.to_be_bytes();
 
     let mut computer = load(&[Opcodes::LDT as u8, VALUE, Opcodes::STTA as u8, low, high]);

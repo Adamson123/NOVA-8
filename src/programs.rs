@@ -1,12 +1,12 @@
 use sap_2_extended::{
     core::cu::{get_opcode_as_u8, Opcodes::*},
-    memory::index::from_ram_base_address,
+    memory::index::from_main_program_base_address,
 };
 
 pub fn demo_program() -> Vec<(u16, u8)> {
-    let [high, low] = from_ram_base_address(1105).to_be_bytes();
-    let [high2, low2] = from_ram_base_address(21).to_be_bytes();
-    let [high3, low3] = from_ram_base_address(0).to_be_bytes();
+    let [high, low] = from_main_program_base_address(1105).to_be_bytes();
+    let [high2, low2] = from_main_program_base_address(21).to_be_bytes();
+    let [high3, low3] = from_main_program_base_address(0).to_be_bytes();
 
     vec![
         (0, get_opcode_as_u8(LDA)),

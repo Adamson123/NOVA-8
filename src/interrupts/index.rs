@@ -1,7 +1,7 @@
 pub struct InterruptController {
-    irr: u8,
-    imr: u8,
-    isr: u8,
+    pub irr: u8,
+    pub imr: u8,
+    pub isr: Option<u8>,
 }
 
 impl InterruptController {
@@ -9,7 +9,7 @@ impl InterruptController {
         InterruptController {
             irr: 0,
             imr: 0,
-            isr: 0,
+            isr: None,
         }
     }
 
@@ -25,19 +25,25 @@ impl InterruptController {
         self.imr &= !(1 << i);
     }
 
-    pub fn select_next_irq(&mut self) -> u8 {
+    pub fn select_next_irq(&mut self) {
         let irq = self.irr & !self.imr;
+
+        if self.isr.is_some() {
+            return;
+        }
 
         for i in 0..8 {
             let ir = (irq >> i) & 1;
             if ir == 1 {
-                self.isr = i;
+                self.isr = Some(i);
                 self.irr &= !(1 << i);
                 break;
             }
         }
+    }
 
-        self.isr
+    pub fn clear_isr(&mut self) {
+        self.isr = None;
     }
 }
 
@@ -80,10 +86,11 @@ fn select_next_irq_test() {
     ic.request_irq(4);
 
     ic.select_next_irq();
-    assert_eq!(ic.isr, 3);
+    assert_eq!(ic.isr, Some(3));
 
+    ic.clear_isr();
     ic.select_next_irq();
-    assert_eq!(ic.isr, 4);
+    assert_eq!(ic.isr, Some(4));
 
     assert_eq!(ic.irr, 0);
 }

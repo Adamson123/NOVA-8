@@ -1,5 +1,3 @@
-use crate::memory::index::MemoryBaseAddress;
-
 pub trait Segmented16Bits {
     fn read_high(&self) -> u8;
     fn read_low(&self) -> u8;
@@ -94,10 +92,10 @@ impl SP {
         SP { low: 0, high: 0 }
     }
 
-    pub fn from(val: u16) -> Self {
-        let [high, low] = val.to_be_bytes();
-        SP { low, high }
-    }
+    // pub fn from(val: u16) -> Self {
+    //     let [high, low] = val.to_be_bytes();
+    //     SP { low, high }
+    // }
 
     pub fn increment(&mut self) {
         let (low, carry) = self.low.overflowing_add(1);
@@ -224,7 +222,7 @@ impl Registers {
         Registers {
             pc: PC::new(),
             mar: MAR::new(),
-            sp: SP::from(MemoryBaseAddress::VRAM as u16 - 1),
+            sp: SP::new(),
             mdr: eight_bit_register.clone(),
             tr: TR::new(),
 

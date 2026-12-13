@@ -1,1 +1,3 @@
-pub mod controller;
+pub mod index;
+
+pub use index::InterruptController;

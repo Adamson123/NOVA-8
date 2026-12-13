@@ -61,6 +61,10 @@ pub enum Opcodes {
     // Function calls
     CALL = 34, // 3 bytes
     RET = 35,  // 1 byte
+
+    //I/O operations
+    IN = 36,  // 2 bytes
+    OUT = 37, // 2 bytes
 }
 
 pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
@@ -101,5 +105,7 @@ pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
         Opcodes::HLT => 33,
         Opcodes::CALL => 34,
         Opcodes::RET => 35,
+        Opcodes::IN => 36,
+        Opcodes::OUT => 37,
     }
 }

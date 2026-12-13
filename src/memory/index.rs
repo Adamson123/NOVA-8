@@ -12,6 +12,19 @@ pub enum MemoryBaseAddress {
     VRAM = 0xE000,
 }
 
+//places they will be in their memory
+pub enum InMemoryBaseAddressRelative {
+    IRsVectorTable = 0,
+    MainProgram = (2 * 8) + 1,
+}
+
+pub enum InMemoryBaseAddress {
+    IRsVectorTable =
+        (MemoryBaseAddress::RAM as isize + InMemoryBaseAddressRelative::IRsVectorTable as isize),
+    MainProgram =
+        (MemoryBaseAddress::RAM as isize + InMemoryBaseAddressRelative::MainProgram as isize),
+}
+
 //enum MemoryInitialPositions {
 //     ROM = 0,
 //     RAM = 2 * 1024,
@@ -88,6 +101,22 @@ pub fn from_rom_base_address(address: u16) -> u16 {
 
 pub fn from_ram_base_address(address: u16) -> u16 {
     MemoryBaseAddress::RAM as u16 + address
+}
+
+pub fn from_main_program_base_address(address: u16) -> u16 {
+    InMemoryBaseAddress::MainProgram as u16 + address
+}
+
+pub fn from_main_program_base_address_relative(address: u16) -> u16 {
+    InMemoryBaseAddressRelative::MainProgram as u16 + address
+}
+
+pub fn from_irs_vector_table_base_address(address: u16) -> u16 {
+    InMemoryBaseAddress::IRsVectorTable as u16 + address
+}
+
+pub fn from_irs_vector_table_base_address_relative(address: u16) -> u16 {
+    InMemoryBaseAddressRelative::IRsVectorTable as u16 + address
 }
 
 pub fn from_vram_base_address(address: u16) -> u16 {
