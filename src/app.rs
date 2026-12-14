@@ -8,7 +8,8 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 #[component]
 pub fn App() -> Element {
-    let machine = use_machine();
+    let machine_signal = use_machine();
+    let machine = machine_signal.read();
 
     rsx! {
         document::Link { rel: "icon", href: FAVICON }
