@@ -1,4 +1,4 @@
-use std::{sync::mpsc, thread, time::Duration};
+use std::{thread, time::Duration};
 
 use crate::programs::demo_program;
 use dioxus::prelude::*;
@@ -22,19 +22,17 @@ pub fn use_machine() -> Signal<Machine> {
         opcode: 0,
     });
 
-    let (machine_send, machine_recieve) = mpsc::sync_channel::<Machine>(100);
-
     use_hook(|| {
-        std::thread::spawn(move || {
+        dioxus::prelude::spawn(async move {
             let mut computer = Computer::new();
             computer.init();
             computer.load_program(demo_program());
 
             loop {
-                thread::sleep(Duration::from_millis(10));
+                tokio::time::sleep(Duration::from_millis(2)).await;
 
                 computer.step();
-                let _ = machine_send.send(Machine {
+                machine.set(Machine {
                     seq: computer.cpu.sequencer.read(),
                     a: computer.cpu.registers.a.read(),
                     b: computer.cpu.registers.b.read(),
@@ -42,19 +40,6 @@ pub fn use_machine() -> Signal<Machine> {
                     pc: computer.cpu.registers.pc.read(),
                     opcode: computer.cpu.registers.ir.read(),
                 });
-            }
-        });
-
-        dioxus::prelude::spawn(async move {
-            loop {
-                tokio::time::sleep(Duration::from_millis(50)).await;
-                for _ in 0..5 {
-                    if let Ok(m) = machine_recieve.try_recv() {
-                        machine.set(m);
-                    } else {
-                        break;
-                    }
-                }
             }
         });
     });

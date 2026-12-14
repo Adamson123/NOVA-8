@@ -14,4 +14,8 @@ impl Devices {
     pub fn start(&mut self) {
         self.timer.start();
     }
+
+    pub fn stop(&mut self) {
+        self.timer.device.stop();
+    }
 }
