@@ -3,6 +3,7 @@ mod common;
 use common::{load, run};
 use sap_2_extended::{
     core::{cpu::registers::Segmented16Bits, cu::Opcodes},
+    devices::timer::TimerPorts,
     memory::index::{from_main_program_base_address, InMemoryBaseAddress},
 };
 use std::time::{Duration, Instant};
@@ -63,11 +64,11 @@ fn timer_interrupt_runs_registered_handler() {
         Opcodes::LDA as u8,
         1,
         Opcodes::OUT as u8,
-        0x02,
+        TimerPorts::SetTarget as u8,
         Opcodes::LDA as u8,
         1,
         Opcodes::OUT as u8,
-        0x01,
+        TimerPorts::EnableDisable as u8,
         // Keep the main program away from the handler while waiting for the IRQ.
         Opcodes::JMP as u8,
         main_loop_low,

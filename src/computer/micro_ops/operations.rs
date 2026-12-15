@@ -1,6 +1,6 @@
 use crate::{
     computer::{Computer, MicroOp},
-    core::cpu::registers::Segmented16Bits,
+    core::cpu::{registers::Segmented16Bits, State},
 };
 
 impl Computer {
@@ -25,6 +25,10 @@ impl Computer {
         } else {
             //self.cpu.registers.exception.write(true);
         }
+    }
+
+    pub fn halt(&mut self) {
+        self.state = State::Stopped;
     }
 
     pub fn execute(&mut self, op: &MicroOp) {
@@ -106,6 +110,7 @@ impl Computer {
             MicroOp::INPUT => self.input(),
 
             MicroOp::Clr => self.clr(),
+            MicroOp::HALT => self.halt(),
         }
     }
 }

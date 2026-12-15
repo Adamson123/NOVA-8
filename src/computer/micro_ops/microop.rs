@@ -104,4 +104,6 @@ pub enum MicroOp {
 
     OUTPUT,
     INPUT,
+
+    HALT,
 }

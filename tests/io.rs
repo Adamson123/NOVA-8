@@ -1,11 +1,11 @@
 mod common;
 
 use common::{load, run};
-use sap_2_extended::core::cu::Opcodes;
+use sap_2_extended::{core::cu::Opcodes, devices::timer::TimerPorts};
 
 #[test]
 fn out_sends_accumulator_value_to_immediate_port() {
-    const TIMER_TARGET_PORT: u8 = 0x02;
+    const TIMER_TARGET_PORT: u8 = TimerPorts::SetTarget as u8;
     const VALUE_TO_OUTPUT: u8 = 0x2A;
 
     // OUT takes its destination port as the immediate byte after the opcode.
@@ -21,8 +21,6 @@ fn out_sends_accumulator_value_to_immediate_port() {
     // Device writes are asynchronous. Queue a second timer input and wait for
     // its acknowledgement; FIFO ordering ensures the OUT write was handled
     // first. Port 1 disables the timer, while port 2 stores the target value.
-    //  computer.devices.timer.device.input_data_blocking(0x01, 0);
-
     // Stopping the timer returns its final state, where port 2's value is kept.
     let timer_state = computer.devices.timer.device.stop().unwrap();
     assert_eq!(timer_state.target, VALUE_TO_OUTPUT);
@@ -30,7 +28,7 @@ fn out_sends_accumulator_value_to_immediate_port() {
 
 #[test]
 fn input_loads_device_port_value_into_accumulator() {
-    const TIMER_TARGET_PORT: u8 = 0x02;
+    const TIMER_TARGET_PORT: u8 = TimerPorts::SetTarget as u8;
     const DEVICE_VALUE: u8 = 0x5C;
 
     // IN takes the device port to read from as the byte after the opcode.
@@ -51,4 +49,27 @@ fn input_loads_device_port_value_into_accumulator() {
     // Stop the timer worker before checking that IN copied its response into A.
     computer.devices.timer.device.stop();
     assert_eq!(computer.cpu.registers.a.read(), DEVICE_VALUE);
+}
+
+#[test]
+fn out_then_in_round_trips_timer_target_through_cpu() {
+    const TIMER_TARGET_PORT: u8 = TimerPorts::SetTarget as u8;
+    const TARGET_VALUE: u8 = 0x3D;
+
+    // OUT writes A to the timer target port; IN then reads that port into A.
+    let mut computer = load(&[
+        Opcodes::OUT as u8,
+        TIMER_TARGET_PORT,
+        Opcodes::IN as u8,
+        TIMER_TARGET_PORT,
+    ]);
+    computer.cpu.registers.a.write(TARGET_VALUE);
+
+    // Each two-byte I/O instruction takes seven micro-steps.
+    run(&mut computer, 14);
+
+    assert_eq!(computer.cpu.registers.a.read(), TARGET_VALUE);
+
+    // Stop both device workers after the I/O round trip.
+    computer.devices.stop();
 }

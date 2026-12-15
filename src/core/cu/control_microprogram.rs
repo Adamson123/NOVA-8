@@ -15,5 +15,13 @@ pub fn build_control_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence().into_iter().chain(clr_sequence()).collect(),
     );
 
+    microprogram.insert(
+        get_opcode_as_u8(Opcodes::HLT),
+        fetch_sequence()
+            .into_iter()
+            .chain(vec![vec![MicroOp::HALT]])
+            .collect(),
+    );
+
     microprogram
 }

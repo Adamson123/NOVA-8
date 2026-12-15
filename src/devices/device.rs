@@ -20,6 +20,12 @@ pub struct DeviceComms {
     pub stop_device_recv: mpsc::Receiver<()>,
 }
 
+impl DeviceComms {
+    pub fn acknowledge(&self) {
+        let _ = self.acknowledge_send.send(());
+    }
+}
+
 pub struct Device<T: Send + 'static> {
     pub computer_comms: ComputerComms,
     state: Option<T>,
@@ -106,13 +112,13 @@ impl<T: Send + 'static> Device<T> {
     pub fn input_data(&self, port: u8, data: u8) {
         let _ = self.computer_comms.input_port_send.send(port);
         let _ = self.computer_comms.data_send.send(data);
+        let _ = self.computer_comms.acknowledge_recv.try_recv();
     }
 
     //Will block unless the device acknowledges the input
     pub fn input_data_blocking(&self, port: u8, data: u8) {
         let _ = self.computer_comms.input_port_send.send(port);
         let _ = self.computer_comms.data_send.send(data);
-
         let _ = self.computer_comms.acknowledge_recv.recv();
     }
 
@@ -135,15 +141,29 @@ impl<T: Send + 'static> Device<T> {
         }
     }
 
+    pub fn call_port(&self, port: u8) {
+        let _ = self.computer_comms.output_port_send.send(port);
+        let _ = self.computer_comms.acknowledge_recv.try_recv();
+    }
+
+    pub fn call_port_blocking(&self, port: u8) {
+        let _ = self.computer_comms.output_port_send.send(port);
+        let _ = self.computer_comms.acknowledge_recv.recv();
+    }
+
     pub fn output_data(&self, port: u8) -> Option<u8> {
         let _ = self.computer_comms.output_port_send.send(port);
-        self.computer_comms.data_recv.recv().ok()
+        let _ = self.computer_comms.acknowledge_recv.try_recv();
+
+        self.computer_comms.data_recv.try_recv().ok()
     }
 
     pub fn output_data_blocking(&self, port: u8) -> Option<u8> {
         let _ = self.computer_comms.output_port_send.send(port);
-        let data = self.computer_comms.data_recv.recv().ok();
+        //Get the data from the device
         let _ = self.computer_comms.acknowledge_recv.recv();
+        //Wait for the device to send the data back
+        let data = self.computer_comms.data_recv.recv().ok();
         data
     }
 }

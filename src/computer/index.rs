@@ -34,15 +34,18 @@ impl Computer {
         //IRQ Lines
         let irq_recvs = vec![
             &self.devices.timer.device.computer_comms.irq_recv,
+            &self.devices.disk.device.computer_comms.irq_recv,
             //  &self.devices.keyboard.device.computer_comms.irq_recv,
         ];
         // if let Ok(()) = self.devices.timer.device.computer_comms.irq_recv.try_recv() {
         //     self.interrupts_controller.request_irq(0);
         // }
+        let mut i = 0;
         for irq_recv in irq_recvs {
             if let Ok(()) = irq_recv.try_recv() {
-                self.interrupts_controller.request_irq(0);
+                self.interrupts_controller.request_irq(i);
             }
+            i += 1;
         }
     }
 
@@ -54,15 +57,29 @@ impl Computer {
         // for input_port in devices {
         //     devices.input_data(port, data);
         // }
-        self.devices.timer.device.input_data_blocking(port, data);
+
+        if (0..=9).contains(&port) {
+            self.devices.timer.device.input_data_blocking(port, data);
+        }
+
+        if (10..=20).contains(&port) {
+            self.devices.disk.device.input_data_blocking(port, data);
+        }
     }
 
     pub fn output_from_devices(&mut self, port: u8) -> Result<u8, ()> {
-        self.devices
-            .timer
-            .device
-            .output_data_blocking(port)
-            .ok_or(())
+        if (0..=10).contains(&port) {
+            if let Some(data) = self.devices.timer.device.output_data_blocking(port) {
+                return Ok(data);
+            }
+        }
+
+        if (11..=20).contains(&port) {
+            if let Some(data) = self.devices.disk.device.output_data_blocking(port) {
+                return Ok(data);
+            }
+        }
+        Err(())
     }
 
     pub fn load_program(&mut self, program: Vec<(u16, u8)>) {
@@ -134,9 +151,12 @@ impl Computer {
         }
     }
 
-    pub fn step(&mut self) {
+    pub fn step(&mut self) -> bool {
         match self.state {
-            State::Paused | State::Stopped => return,
+            State::Stopped => return true,
+            State::Paused => {
+                return false;
+            }
             State::Running => {}
         }
 
@@ -166,6 +186,7 @@ impl Computer {
         }
 
         self.acknowlegde_interrupt_after_instruction();
+        false
     }
 
     // Initialize the computer

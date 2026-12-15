@@ -43,7 +43,12 @@ pub fn use_machine() -> Signal<Machine> {
 
             loop {
                 thread::sleep(Duration::from_millis(2));
-                computer.step();
+
+                let stopped = computer.step();
+                if stopped {
+                    break;
+                }
+
                 let mut cs = cleanup_state.lock().unwrap();
 
                 if cs.is_none() {
@@ -52,6 +57,7 @@ pub fn use_machine() -> Signal<Machine> {
 
                 if cs.unwrap() {
                     *cs = Some(false);
+                    drop(cs);
                     match machine_send.send(Machine {
                         seq: computer.cpu.sequencer.read(),
                         a: computer.cpu.registers.a.read(),
@@ -65,8 +71,9 @@ pub fn use_machine() -> Signal<Machine> {
                             break;
                         }
                     }
+                } else {
+                    drop(cs);
                 }
-                drop(cs);
             }
         });
 
