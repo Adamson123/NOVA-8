@@ -1,9 +1,9 @@
-use nova_16::{core::cpu::registers::Segmented16Bits, memory::index::MemoryBaseAddress};
+use nova_8::{core::cpu::registers::Segmented16Bits, memory::index::MemoryBaseAddress};
 
 mod common;
 
 use common::{load, run};
-use nova_16::core::cu::{get_opcode_as_u8, Opcodes};
+use nova_8::core::cu::{get_opcode_as_u8, Opcodes};
 
 #[test]
 fn call_calls_a_function() {

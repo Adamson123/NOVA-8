@@ -1,4 +1,4 @@
-use nova_16::{
+use nova_8::{
     computer::Computer,
     core::{cpu::registers::Segmented16Bits, cpu::State, cu::Opcodes},
 };

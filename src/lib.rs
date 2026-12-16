@@ -1,4 +1,4 @@
-//! Headless NOVA-16 emulator: pure core logic, no UI framework.
+//! Headless NOVA-8 emulator: pure core logic, no UI framework.
 pub mod computer;
 pub mod core;
 pub mod devices;

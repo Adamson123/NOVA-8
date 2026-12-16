@@ -1,7 +1,7 @@
 mod common;
 
 use common::{load, run};
-use nova_16::{
+use nova_8::{
     core::{cpu::registers::Segmented16Bits, cu::Opcodes},
     devices::timer::TimerPorts,
     memory::index::{from_main_program_base_address, InMemoryBaseAddress},

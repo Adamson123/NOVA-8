@@ -1,4 +1,4 @@
-use nova_16::{
+use nova_8::{
     core::cu::{get_opcode_as_u8, Opcodes::*},
     memory::index::from_main_program_base_address,
 };

@@ -1,7 +1,7 @@
 mod common;
 
 use common::{load, run};
-use nova_16::{
+use nova_8::{
     computer::Computer, core::cu::Opcodes, memory::index::from_main_program_base_address,
 };
 

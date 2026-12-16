@@ -6,7 +6,7 @@ use std::{
 
 use crate::programs::demo_program;
 use dioxus::prelude::*;
-use nova_16::{computer::index::Computer, core::cpu::registers::*};
+use nova_8::{computer::index::Computer, core::cpu::registers::*};
 
 pub struct Machine {
     pub seq: usize,

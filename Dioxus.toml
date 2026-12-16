@@ -3,7 +3,7 @@
 [web.app]
 
 # HTML title tag content
-title = "NOVA-16"
+title = "NOVA-8"
 
 # include `assets` in web platform
 [web.resource]

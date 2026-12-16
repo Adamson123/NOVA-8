@@ -16,7 +16,7 @@ pub fn App() -> Element {
         document::Link { rel: "stylesheet", href: MAIN_CSS }
         document::Link { rel: "stylesheet", href: TAILWIND_CSS }
 
-        h1 { class: "text-4xl text-pink-500", "NOVA-16" }
+        h1 { class: "text-4xl text-pink-500", "NOVA-8" }
 
         p { class: "text-purple-500", "Program Counter : {machine.pc}" }
         p { class: "text-yellow-500", "Sequencer : {machine.seq}" }

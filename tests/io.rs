@@ -1,7 +1,7 @@
 mod common;
 
 use common::{load, run};
-use nova_16::{core::cu::Opcodes, devices::timer::TimerPorts};
+use nova_8::{core::cu::Opcodes, devices::timer::TimerPorts};
 
 #[test]
 fn out_sends_accumulator_value_to_immediate_port() {
