@@ -1,7 +1,7 @@
 mod common;
 
 use common::{load, run};
-use sap_2_extended::core::cu::{get_opcode_as_u8, Opcodes};
+use nova_16::core::cu::{get_opcode_as_u8, Opcodes};
 
 #[test]
 fn and_performs_bitwise_and_on_a_and_b() {

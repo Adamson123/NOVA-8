@@ -1,7 +1,7 @@
 mod common;
 
 use common::{load, run};
-use sap_2_extended::{
+use nova_16::{
     computer::Computer, core::cu::Opcodes, memory::index::from_main_program_base_address,
 };
 

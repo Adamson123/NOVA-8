@@ -62,7 +62,7 @@ impl Disk {
             device: Device::new(
                 DiskState {
                     sector_size: 256,
-                    file: File::open("/home/adam/Projects/dev/SAP-2-Lab/src/devices/disk.img")
+                    file: File::open(concat!(env!("CARGO_MANIFEST_DIR"), "/src/devices/disk.img"))
                         .expect("Error creating disk"),
                     buffer_register: [0; 256],
                     sector_number: SixteenBitsRegister::new(),

@@ -1,9 +1,9 @@
-use sap_2_extended::core::cpu::registers::Segmented16Bits;
+use nova_16::core::cpu::registers::Segmented16Bits;
 
 mod common;
 
 use common::{load, run};
-use sap_2_extended::core::cu::{get_opcode_as_u8, Opcodes};
+use nova_16::core::cu::{get_opcode_as_u8, Opcodes};
 
 #[test]
 fn jmp_loads_16_bit_target() {

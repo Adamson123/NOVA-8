@@ -3297,6 +3297,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8"
 
 [[package]]
+name = "nova-16"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "dioxus",
+ "tokio",
+]
+
+[[package]]
 name = "num-bigint"
 version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4467,15 +4476,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
-]
-
-[[package]]
-name = "sap-2-extended"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "dioxus",
- "tokio",
 ]
 
 [[package]]

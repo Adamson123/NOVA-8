@@ -1,4 +1,4 @@
-use sap_2_extended::{
+use nova_16::{
     computer::Computer,
     core::{cpu::registers::Segmented16Bits, cpu::State, cu::Opcodes},
 };

@@ -1,4 +1,4 @@
-use sap_2_extended::{
+use nova_16::{
     core::cu::{get_opcode_as_u8, Opcodes::*},
     memory::index::from_main_program_base_address,
 };

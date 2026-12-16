@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use sap_2_extended::{computer::Computer, memory::index::from_main_program_base_address_relative};
+use nova_16::{computer::Computer, memory::index::from_main_program_base_address_relative};
 
 /// Load a program at RAM offset 0, then reset the computer.
 pub fn load(program: &[u8]) -> Computer {
