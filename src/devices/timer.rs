@@ -23,13 +23,16 @@ pub struct Timer {
 impl Timer {
     pub fn new() -> Self {
         Timer {
-            device: Device::new(TimerState {
-                count: 0,
-                target: 0,
-                irq_sent: false,
-                enabled: false,
-                repeat: false, //  h_index,
-            }),
+            device: Device::new(
+                TimerState {
+                    count: 0,
+                    target: 0,
+                    irq_sent: false,
+                    enabled: false,
+                    repeat: false, //  h_index,
+                },
+                100,
+            ),
         }
     }
 

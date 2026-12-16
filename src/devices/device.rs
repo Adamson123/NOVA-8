@@ -31,10 +31,11 @@ pub struct Device<T: Send + 'static> {
     state: Option<T>,
     device_comms: Option<DeviceComms>,
     started: bool,
+    duration_ms: u64,
     thread: Option<JoinHandle<T>>,
 }
 impl<T: Send + 'static> Device<T> {
-    pub fn new(state: T) -> Self {
+    pub fn new(state: T, duration_ms: u64) -> Self {
         let (irq_send, irq_recv) = mpsc::channel::<()>();
         let (stop_device_send, stop_device_recv) = mpsc::channel::<()>();
         let (output_port_send, output_port_recv) = mpsc::channel::<u8>();
@@ -45,6 +46,7 @@ impl<T: Send + 'static> Device<T> {
 
         Device {
             state: Some(state),
+            duration_ms,
             device_comms: Some(DeviceComms {
                 irq_send,
                 stop_device_recv,
@@ -83,12 +85,11 @@ impl<T: Send + 'static> Device<T> {
         let mut state = self.state.take().unwrap();
         let device_comms = self.device_comms.take().unwrap();
 
+        let duration = Duration::from_millis(self.duration_ms);
+
         self.thread = Some(std::thread::spawn(move || {
             loop {
-                match device_comms
-                    .stop_device_recv
-                    .recv_timeout(Duration::from_millis(100))
-                {
+                match device_comms.stop_device_recv.recv_timeout(duration) {
                     Ok(()) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
                     Err(mpsc::RecvTimeoutError::Timeout) => {}
                 }
@@ -141,15 +142,15 @@ impl<T: Send + 'static> Device<T> {
         }
     }
 
-    pub fn call_port(&self, port: u8) {
-        let _ = self.computer_comms.output_port_send.send(port);
-        let _ = self.computer_comms.acknowledge_recv.try_recv();
-    }
+    // pub fn call_port(&self, port: u8) {
+    //     let _ = self.computer_comms.output_port_send.send(port);
+    //     let _ = self.computer_comms.acknowledge_recv.try_recv();
+    // }
 
-    pub fn call_port_blocking(&self, port: u8) {
-        let _ = self.computer_comms.output_port_send.send(port);
-        let _ = self.computer_comms.acknowledge_recv.recv();
-    }
+    // pub fn call_port_blocking(&self, port: u8) {
+    //     let _ = self.computer_comms.output_port_send.send(port);
+    //     let _ = self.computer_comms.acknowledge_recv.recv();
+    // }
 
     pub fn output_data(&self, port: u8) -> Option<u8> {
         let _ = self.computer_comms.output_port_send.send(port);

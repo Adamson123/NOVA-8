@@ -7,6 +7,7 @@ use std::{
 use crate::programs::demo_program;
 use dioxus::prelude::*;
 use sap_2_extended::{computer::index::Computer, core::cpu::registers::*};
+
 pub struct Machine {
     pub seq: usize,
     pub pc: u16,

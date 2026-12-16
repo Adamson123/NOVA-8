@@ -59,14 +59,17 @@ pub struct Disk {
 impl Disk {
     pub fn new() -> Self {
         Disk {
-            device: Device::new(DiskState {
-                sector_size: 256,
-                file: File::open("/home/adam/Projects/dev/SAP-2-Lab/src/devices/disk.img")
-                    .expect("Error creating disk"),
-                buffer_register: [0; 256],
-                sector_number: SixteenBitsRegister::new(),
-                buffer_index: 0,
-            }),
+            device: Device::new(
+                DiskState {
+                    sector_size: 256,
+                    file: File::open("/home/adam/Projects/dev/SAP-2-Lab/src/devices/disk.img")
+                        .expect("Error creating disk"),
+                    buffer_register: [0; 256],
+                    sector_number: SixteenBitsRegister::new(),
+                    buffer_index: 0,
+                },
+                100,
+            ),
         }
     }
 
@@ -177,13 +180,16 @@ mod tests {
             .expect("open temporary disk image");
 
         Disk {
-            device: Device::new(DiskState {
-                sector_size: 256,
-                sector_number: SixteenBitsRegister::new(),
-                file,
-                buffer_register: [0; 256],
-                buffer_index: 0,
-            }),
+            device: Device::new(
+                DiskState {
+                    sector_size: 256,
+                    sector_number: SixteenBitsRegister::new(),
+                    file,
+                    buffer_register: [0; 256],
+                    buffer_index: 0,
+                },
+                100,
+            ),
         }
     }
 
