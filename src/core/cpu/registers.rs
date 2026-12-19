@@ -185,6 +185,10 @@ pub struct OneBitRegister {
 }
 
 impl OneBitRegister {
+    pub fn new() -> Self {
+        OneBitRegister { memory: false }
+    }
+
     pub fn write(&mut self, val: bool) {
         self.memory = val;
     }
@@ -213,6 +217,7 @@ pub struct Registers {
     pub carry: OneBitRegister,
     pub zero: OneBitRegister,
     pub sign: OneBitRegister,
+    pub overflow: OneBitRegister,
 }
 
 impl Registers {
@@ -232,9 +237,10 @@ impl Registers {
             c: eight_bit_register.clone(),
             tmp: eight_bit_register.clone(),
 
-            carry: OneBitRegister { memory: false },
-            zero: OneBitRegister { memory: false },
-            sign: OneBitRegister { memory: false },
+            carry: OneBitRegister::new(),
+            zero: OneBitRegister::new(),
+            sign: OneBitRegister::new(),
+            overflow: OneBitRegister::new(),
         }
     }
 }

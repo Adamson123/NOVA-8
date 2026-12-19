@@ -85,6 +85,32 @@ pub enum MicroOp {
     PclLoadIfNotCarry,
     PchLoadIfNotCarry,
 
+    // Signed comparisons
+    PclLoadIfLess,
+    PchLoadIfLess,
+
+    PclLoadIfGreaterEqual,
+    PchLoadIfGreaterEqual,
+
+    PclLoadIfGreater,
+    PchLoadIfGreater,
+
+    PclLoadIfLessEqual,
+    PchLoadIfLessEqual,
+
+    //Unsigned comparisons
+    PclLoadIfBelow,
+    PchLoadIfBelow,
+
+    PclLoadIfAboveEqual,
+    PchLoadIfAboveEqual,
+
+    PclLoadIfAbove,
+    PchLoadIfAbove,
+
+    PclLoadIfBelowEqual,
+    PchLoadIfBelowEqual,
+
     // ==========================================
     // Stack Operations
     // ==========================================

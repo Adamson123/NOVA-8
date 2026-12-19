@@ -65,6 +65,17 @@ pub enum Opcodes {
     //I/O operations
     IN = 36,  // 2 bytes
     OUT = 37, // 2 bytes
+
+    //TODO:
+    JLT = 38, // 3 bytes
+    JGE = 39, // 3 bytes
+    JGT = 40, // 3 bytes
+    JLE = 41, // 3 bytes
+
+    JB = 42,  // 3 bytes
+    JAE = 43, // 3 bytes
+    JA = 44,  // 3 bytes
+    JBE = 45, // 3 bytes
 }
 
 pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
@@ -107,5 +118,14 @@ pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
         Opcodes::RET => 35,
         Opcodes::IN => 36,
         Opcodes::OUT => 37,
+        //TODO:
+        Opcodes::JLT => 38,
+        Opcodes::JGE => 39,
+        Opcodes::JGT => 40,
+        Opcodes::JLE => 41,
+        Opcodes::JAE => 42,
+        Opcodes::JA => 43,
+        Opcodes::JBE => 44,
+        Opcodes::JB => 45,
     }
 }

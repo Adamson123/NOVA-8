@@ -2,27 +2,42 @@ use crate::computer::Computer;
 
 impl Computer {
     pub fn alu_add(&mut self) {
-        let (res, carry) = self
-            .cpu
-            .registers
-            .a
-            .read()
-            .overflowing_add(self.cpu.registers.b.read());
+        let a = self.cpu.registers.a.read();
+        let b = self.cpu.registers.b.read();
+        let (res, carry) = a.overflowing_add(b);
+
+        let a_sign = a & 0x80 != 0;
+        let b_sign = b & 0x80 != 0;
+        let result_sign = res & 0x80 != 0;
+
+        let overflow = a_sign == b_sign && result_sign != a_sign;
 
         self.cpu.wbus.write_u8(res);
+
+        self.cpu.registers.zero.write(res == 0);
         self.cpu.registers.carry.write(carry);
+        self.cpu.registers.sign.write((res & 0x80) != 0); // Set sign flag based on the result
+        self.cpu.registers.overflow.write(overflow);
     }
 
     pub fn alu_sub(&mut self) {
-        let (res, carry) = self
-            .cpu
-            .registers
-            .a
-            .read()
-            .overflowing_sub(self.cpu.registers.b.read());
+        let a = self.cpu.registers.a.read();
+        let b = self.cpu.registers.b.read();
+
+        let (res, borrow) = a.overflowing_sub(b);
+
+        let a_sign = a & 0x80 != 0;
+        let b_sign = b & 0x80 != 0;
+        let result_sign = res & 0x80 != 0;
+
+        let overflow = a_sign != b_sign && result_sign != a_sign;
 
         self.cpu.wbus.write_u8(res);
-        self.cpu.registers.carry.write(carry);
+
+        self.cpu.registers.carry.write(borrow);
+        self.cpu.registers.sign.write((res & 0x80) != 0); // Set sign flag based on the result
+        self.cpu.registers.zero.write(res == 0);
+        self.cpu.registers.overflow.write(overflow);
     }
 
     pub fn alu_mul(&mut self) {
@@ -92,10 +107,17 @@ impl Computer {
         let a = self.cpu.registers.a.read();
         let b = self.cpu.registers.b.read();
 
-        if a == b {
-            self.cpu.registers.zero.write(true); // Set carry flag to indicate equality
-        } else {
-            self.cpu.registers.zero.write(false); // Clear carry flag
-        }
+        let (res, borrow) = a.overflowing_sub(b);
+
+        let a_sign = a & 0x80 != 0;
+        let b_sign = b & 0x80 != 0;
+        let result_sign = res & 0x80 != 0;
+
+        let overflow = a_sign != b_sign && result_sign != a_sign;
+
+        self.cpu.registers.zero.write(res == 0);
+        self.cpu.registers.carry.write(borrow);
+        self.cpu.registers.sign.write((res & 0x80) != 0); // Set sign flag based on the result
+        self.cpu.registers.overflow.write(overflow);
     }
 }

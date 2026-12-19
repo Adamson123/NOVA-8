@@ -42,9 +42,12 @@ impl Keyboard {
                     state.enabled = data > 0;
                     return;
                 }
+            }
 
-                //Read key code
-                if in_port == KeyboardPorts::KeyCode as u8 {
+            if let Ok(out_port) = device_comms.output_port_recv.try_recv() {
+                device_comms.acknowledge();
+                //Read Key Code
+                if out_port == KeyboardPorts::KeyCode as u8 {
                     device_comms.data_send.send(state.key_code).unwrap();
                     return;
                 }
@@ -68,5 +71,30 @@ impl Keyboard {
                 }
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Keyboard, KeyboardPorts};
+
+    #[test]
+    fn key_code_port_returns_the_current_key_code() {
+        let mut keyboard = Keyboard::new();
+        keyboard.start();
+
+        // Leave the keyboard disabled so this test does not depend on terminal input.
+        // Reading the key-code port should return the initial key code.
+        let key_code = keyboard
+            .device
+            .output_data_blocking(KeyboardPorts::KeyCode as u8);
+
+        // Stop the worker and inspect its final state after the response arrives.
+        let state = keyboard
+            .device
+            .stop()
+            .expect("keyboard worker should return state");
+        assert_eq!(key_code, Some(0));
+        assert_eq!(state.key_code, 0);
     }
 }

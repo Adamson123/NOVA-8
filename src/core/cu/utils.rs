@@ -12,10 +12,6 @@ pub fn read_ram_sequence() -> Vec<Vec<MicroOp>> {
     vec![vec![PcOut, MarIn], vec![RamOut, MdrIn, PcInc]]
 }
 
-// pub fn read_ram_sequence_no_inc() -> Vec<Vec<MicroOp>> {
-//     vec![vec![PcOut, MarIn], vec![RamOut, MdrIn]]
-// }
-
 pub fn clr_sequence() -> Vec<Vec<MicroOp>> {
     vec![vec![Clr]]
 }

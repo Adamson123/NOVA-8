@@ -62,3 +62,139 @@ fn jnc_jumps_to_target_if_carry_flag_is_not_set() {
 
     assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
 }
+
+#[test]
+fn jlt_jumps_to_target_if_a_less_than_b() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JLT),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(10);
+    computer.cpu.registers.b.write(20);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jge_jumps_to_target_if_a_greater_than_or_equal_to_b() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JGE),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(20);
+    computer.cpu.registers.b.write(10);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jgt_jumps_to_target_if_a_greater_than_b() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JGT),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(20);
+    computer.cpu.registers.b.write(10);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jle_jumps_to_target_if_a_less_than_or_equal_to_b() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JLE),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(10);
+    computer.cpu.registers.b.write(20);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jb_jumps_to_target_if_a_less_than_b_unsigned() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JB),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(10);
+    computer.cpu.registers.b.write(20);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jae_jumps_to_target_if_a_greater_than_or_equal_to_b_unsigned() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JAE),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(20);
+    computer.cpu.registers.b.write(10);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn ja_jumps_to_target_if_a_greater_than_b_unsigned() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JA),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(20);
+    computer.cpu.registers.b.write(10);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
+
+#[test]
+fn jbe_jumps_to_target_if_a_less_than_or_equal_to_b_unsigned() {
+    let mut computer = load(&[
+        get_opcode_as_u8(Opcodes::CMP),
+        get_opcode_as_u8(Opcodes::JBE),
+        0x34,
+        0x12,
+    ]);
+    computer.cpu.registers.a.write(10);
+    computer.cpu.registers.b.write(20);
+
+    //16-18
+    run(&mut computer, 16);
+
+    assert_eq!(computer.cpu.registers.pc.read(), 0x1234);
+}
