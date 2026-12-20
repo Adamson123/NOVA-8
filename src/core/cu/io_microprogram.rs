@@ -16,7 +16,7 @@ pub fn build_io_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![OUTPUT]])
+            .chain([vec![OUTPUT]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -26,7 +26,7 @@ pub fn build_io_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![INPUT]])
+            .chain([vec![INPUT]])
             .chain(clr_sequence())
             .collect(),
     );

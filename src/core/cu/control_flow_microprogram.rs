@@ -16,7 +16,7 @@ pub fn build_control_flow_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![TrOut, PclIn], vec![MdrOut, PchIn]])
+            .chain([vec![TrOut, PclIn], vec![MdrOut, PchIn]])
             .chain(clr_sequence())
             .collect(),
     );

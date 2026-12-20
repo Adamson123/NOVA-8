@@ -14,7 +14,7 @@ pub fn build_comparison_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::CMP),
         fetch_sequence()
             .into_iter()
-            .chain(vec![vec![AluCmp]])
+            .chain([vec![AluCmp]])
             .chain(clr_sequence())
             .collect(),
     );

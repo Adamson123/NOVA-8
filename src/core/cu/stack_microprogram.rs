@@ -16,7 +16,7 @@ pub fn build_stack_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::PUSH),
         fetch_sequence()
             .into_iter()
-            .chain(vec![
+            .chain([
                 vec![SpDec],          // Decrement the stack pointer
                 vec![SplOut, MarlIn], // Load the low byte of the stack pointer into MAR
                 vec![SphOut, MarhIn], // Load the high byte of the stack pointer into MAR
@@ -31,7 +31,7 @@ pub fn build_stack_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::POP),
         fetch_sequence()
             .into_iter()
-            .chain(vec![
+            .chain([
                 vec![SplOut, MarlIn], // Load the low byte of the stack pointer into MAR
                 vec![SphOut, MarhIn], // Load the high byte of the stack pointer into MAR
                 vec![RamOut, MdrIn],  // Read the value from RAM at the address in MAR into MDR

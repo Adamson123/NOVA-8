@@ -16,10 +16,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
-                vec![TrOut, PclLoadIfZero],
-                vec![MdrOut, PchLoadIfZero],
-            ])
+            .chain([vec![TrOut, PclLoadIfZero], vec![MdrOut, PchLoadIfZero]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -29,7 +26,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfNotZero],
                 vec![MdrOut, PchLoadIfNotZero],
             ])
@@ -42,10 +39,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
-                vec![TrOut, PclLoadIfCarry],
-                vec![MdrOut, PchLoadIfCarry],
-            ])
+            .chain([vec![TrOut, PclLoadIfCarry], vec![MdrOut, PchLoadIfCarry]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -55,7 +49,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfNotCarry],
                 vec![MdrOut, PchLoadIfNotCarry],
             ])
@@ -68,10 +62,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
-                vec![TrOut, PclLoadIfLess],
-                vec![MdrOut, PchLoadIfLess],
-            ])
+            .chain([vec![TrOut, PclLoadIfLess], vec![MdrOut, PchLoadIfLess]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -81,7 +72,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfGreaterEqual],
                 vec![MdrOut, PchLoadIfGreaterEqual],
             ])
@@ -94,7 +85,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfGreater],
                 vec![MdrOut, PchLoadIfGreater],
             ])
@@ -107,7 +98,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfLessEqual],
                 vec![MdrOut, PchLoadIfLessEqual],
             ])
@@ -120,10 +111,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
-                vec![TrOut, PclLoadIfBelow],
-                vec![MdrOut, PchLoadIfBelow],
-            ])
+            .chain([vec![TrOut, PclLoadIfBelow], vec![MdrOut, PchLoadIfBelow]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -133,7 +121,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfAboveEqual],
                 vec![MdrOut, PchLoadIfAboveEqual],
             ])
@@ -146,10 +134,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
-                vec![TrOut, PclLoadIfAbove],
-                vec![MdrOut, PchLoadIfAbove],
-            ])
+            .chain([vec![TrOut, PclLoadIfAbove], vec![MdrOut, PchLoadIfAbove]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -159,7 +144,7 @@ pub fn build_conditional_branching_microprogram() -> HashMap<u8, Vec<Vec<MicroOp
         load_data_from_mem_into_tr_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![
+            .chain([
                 vec![TrOut, PclLoadIfBelowEqual],
                 vec![MdrOut, PchLoadIfBelowEqual],
             ])

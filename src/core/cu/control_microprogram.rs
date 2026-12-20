@@ -19,7 +19,7 @@ pub fn build_control_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::HLT),
         fetch_sequence()
             .into_iter()
-            .chain(vec![vec![MicroOp::HALT]])
+            .chain([vec![MicroOp::HALT]])
             .collect(),
     );
 

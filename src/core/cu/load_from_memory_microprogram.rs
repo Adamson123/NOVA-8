@@ -15,7 +15,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::LDAA),
         get_data_using_address_from_memory()
             .into_iter()
-            .chain(vec![vec![MdrOut, AIn]])
+            .chain([vec![MdrOut, AIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -25,7 +25,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::LDBA),
         get_data_using_address_from_memory()
             .into_iter()
-            .chain(vec![vec![MdrOut, BIn]])
+            .chain([vec![MdrOut, BIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -35,7 +35,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::LDCA),
         get_data_using_address_from_memory()
             .into_iter()
-            .chain(vec![vec![MdrOut, CIn]])
+            .chain([vec![MdrOut, CIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -45,7 +45,7 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::LDTA),
         get_data_using_address_from_memory()
             .into_iter()
-            .chain(vec![vec![MdrOut, TmpIn]])
+            .chain([vec![MdrOut, TmpIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -56,6 +56,6 @@ pub fn build_load_from_memory_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
 pub fn get_data_using_address_from_memory() -> Vec<Vec<MicroOp>> {
     load_data_from_mem_into_mar_sequence()
         .into_iter()
-        .chain(vec![vec![RamOut, MdrIn]])
+        .chain([vec![RamOut, MdrIn]])
         .collect()
 }

@@ -16,7 +16,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![MdrOut, AIn]])
+            .chain([vec![MdrOut, AIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -27,7 +27,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![MdrOut, BIn]])
+            .chain([vec![MdrOut, BIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -38,7 +38,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![MdrOut, CIn]])
+            .chain([vec![MdrOut, CIn]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -49,7 +49,7 @@ pub fn build_load_immediate_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         fetch_sequence()
             .into_iter()
             .chain(read_ram_sequence())
-            .chain(vec![vec![MdrOut, TmpIn]])
+            .chain([vec![MdrOut, TmpIn]])
             .chain(clr_sequence())
             .collect(),
     );

@@ -20,9 +20,9 @@ pub fn load_data_from_mem_into_mar_sequence() -> Vec<Vec<MicroOp>> {
     fetch_sequence()
         .into_iter()
         .chain(read_ram_sequence())
-        .chain(vec![vec![MdrOut, TrIn]])
+        .chain([vec![MdrOut, TrIn]])
         .chain(read_ram_sequence())
-        .chain(vec![vec![TrOut, MarlIn], vec![MdrOut, MarhIn]])
+        .chain([vec![TrOut, MarlIn], vec![MdrOut, MarhIn]])
         .collect()
 }
 
@@ -30,6 +30,6 @@ pub fn load_data_from_mem_into_tr_sequence() -> Vec<Vec<MicroOp>> {
     fetch_sequence()
         .into_iter()
         .chain(read_ram_sequence())
-        .chain(vec![vec![MdrOut, TrIn]])
+        .chain([vec![MdrOut, TrIn]])
         .collect()
 }
