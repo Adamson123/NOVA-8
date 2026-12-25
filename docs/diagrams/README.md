@@ -68,30 +68,32 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-compare-anim/png/frame_%04d.png \
 
 The animation highlights CMP flag generation, the signed and unsigned branch tables, the `127 vs −1` example, and the conditional PC-load micro-ops.
 
-## Simple comparison explainer (4 slides)
+## Simple comparison explainer (5 slides, hook first)
 
-This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text, ~3 seconds per slide.
+This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text, 3 seconds per slide. Slide 1 is the hook.
 
-- `nova8-compare-simple-1.png` — CMP sets flags
-- `nova8-compare-simple-2.png` — signed branches
-- `nova8-compare-simple-3.png` — unsigned branches
-- `nova8-compare-simple-4.png` — branch PC update
-- `nova8-compare-simple-carousel.pdf` — 4-page PDF carousel
-- `nova8-compare-simple-cycle.mp4` — 12 s, 1080×1350, 20 fps H.264
-- `nova8-compare-simple-cycle.gif` — 12 s, 1080×1350, 15 fps GIF
-- `nova8-compare-simple-cycle.webp` — 12 s, animated WebP
+- `nova8-compare-simple-1.png` — hook: same CMP, two answers (`127 > −1` signed, `127 < 255` unsigned)
+- `nova8-compare-simple-2.png` — CMP = Compare (A − B), sets flags
+- `nova8-compare-simple-3.png` — signed branches with full opcode names
+- `nova8-compare-simple-4.png` — unsigned branches with full opcode names
+- `nova8-compare-simple-5.png` — branch PC update
+- `nova8-compare-simple-carousel.pdf` — 5-page PDF carousel
+- `nova8-compare-simple-cycle.mp4` — 15 s, 1080×1350, 20 fps H.264
+- `nova8-compare-simple-cycle.gif` — 15 s, 1080×1350, 15 fps GIF
+- `nova8-compare-simple-cycle.webp` — 15 s, animated WebP
 - `explain_comparison_simple.py` — generator
 
 Re-render:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_comparison_simple.py
-for n in 1 2 3 4; do
+for n in 1 2 3 4 5; do
   rsvg-convert -f pdf -o /tmp/nova8-compare-simple/slide${n}.pdf \
     /tmp/nova8-compare-simple/svg/slide${n}.svg
 done
 pdfunite /tmp/nova8-compare-simple/slide1.pdf /tmp/nova8-compare-simple/slide2.pdf \
   /tmp/nova8-compare-simple/slide3.pdf /tmp/nova8-compare-simple/slide4.pdf \
+  /tmp/nova8-compare-simple/slide5.pdf \
   docs/diagrams/nova8-compare-simple-carousel.pdf
 ffmpeg -y -framerate 20 -i /tmp/nova8-compare-simple/png/frame_%04d.png \
   -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
@@ -101,6 +103,24 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-compare-simple/png/frame_%04d.png \
   -loop 0 docs/diagrams/nova8-compare-simple-cycle.gif
 ```
 
-Posting suggestion: use the **PDF carousel** for LinkedIn (readable, swipeable) or the **MP4** for a video post; use the **GIF** for YouTube Community.
+Posting suggestion: use the **MP4** as the primary LinkedIn video (hook first, autoplay), with the **PDF carousel** as a companion/repurpose post; use the **GIF** for YouTube Community.
 
-The simple explainer now spells out every opcode (e.g. `JLT` = Jump if Less Than, signed; `JB` = Jump if Below, unsigned) and shows all four flags `Z`, `C`, `S`, `V` on every slide. Relevant flags are highlighted on the signed and unsigned slides; the example state is `Z=0 C=1 S=1 V=1` for `127 − (−1)` / `127 − 255`.
+The simple explainer spells out every opcode (e.g. `JLT` = Jump if Less Than, signed; `JB` = Jump if Below, unsigned) and shows all four flags `Z`, `C`, `S`, `V` on every slide. Relevant flags are highlighted on the signed and unsigned slides; the example state is `Z=0 C=1 S=1 V=1` for `127 − (−1)` / `127 − 255`.
+
+## LinkedIn project-progress format (chosen standard)
+
+For future project-progress posts, use the same 5-slide 4:5 structure:
+
+1. **Hook** — the surprising result or before/after.
+2. **What changed** — the feature, commit, or build step.
+3. **How it works** — one diagram or rule.
+4. **Example/result** — actual values, output, or measurement.
+5. **Takeaway / next step** — what you learned and what comes next.
+
+Export as:
+
+- **MP4 (primary)** — native LinkedIn video, 4:5, 15–20 s, hook in the first 2 seconds, muted autoplay.
+- **PDF carousel (companion)** — same slides, for saves/dwell time and people who want to read at their own pace.
+- **GIF** — YouTube Community post.
+
+Keep external links out of the post body; put them in the first comment. Make the repo or a hosted diagram page public if you want people to click through.

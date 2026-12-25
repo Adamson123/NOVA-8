@@ -8,7 +8,7 @@ from pathlib import Path
 W, H = 1080, 1350
 FPS = 20
 SLIDE_SECONDS = 3.0
-FRAMES = int(FPS * SLIDE_SECONDS * 4)
+FRAMES = int(FPS * SLIDE_SECONDS * 5)
 OUT = Path("/tmp/nova8-compare-simple")
 SVG_DIR = OUT / "svg"
 PNG_DIR = OUT / "png"
@@ -16,12 +16,13 @@ SVG_DIR.mkdir(parents=True, exist_ok=True)
 PNG_DIR.mkdir(parents=True, exist_ok=True)
 FONT = "Liberation Sans, DejaVu Sans, sans-serif"
 
-SLIDE_COLORS = ["#B45309", "#1D4ED8", "#047857", "#4338CA"]
+SLIDE_COLORS = ["#0F172A", "#B45309", "#1D4ED8", "#047857", "#4338CA"]
 SLIDE_TITLES = [
-    "1 · CMP = Compare (A − B) → sets flags",
-    "2 · Signed branches (two's complement)",
-    "3 · Unsigned branches",
-    "4 · How the branch updates PC",
+    "1 · Same CMP. Two answers.",
+    "2 · CMP = Compare (A − B) → sets flags",
+    "3 · Signed branches (two's complement)",
+    "4 · Unsigned branches",
+    "5 · How the branch updates PC",
 ]
 
 
@@ -64,7 +65,7 @@ def header(n, color, body):
         f'<rect width="{W}" height="{H}" fill="url(#grid)" opacity="0.45"/>',
         text(60, 70, "NOVA-8 · CMP + branches", 36, "#0F172A", "bold", "start"),
         text(60, 108, "One subtraction, two interpretations", 22, "#475569", "normal", "start"),
-        text(1020, 70, f"{n + 1} / 4", 18, "#94A3B8", "bold", "end"),
+        text(1020, 70, f"{n + 1} / 5", 18, "#94A3B8", "bold", "end"),
         text(60, 170, SLIDE_TITLES[n], 31, color, "bold", "start"),
     ]
     return "\n".join(out) + "\n" + body + "\n" + footer(n, color)
@@ -72,10 +73,10 @@ def header(n, color, body):
 
 def footer(n, color):
     out = []
-    for i in range(4):
-        x = 60 + i * 240
+    for i in range(5):
+        x = 60 + i * 196
         fill = color if i == n else "#E2E8F0"
-        out.append(f'<rect x="{x}" y="1308" width="220" height="8" rx="4" fill="{fill}"/>')
+        out.append(f'<rect x="{x}" y="1308" width="176" height="8" rx="4" fill="{fill}"/>')
     out.append(text(60, 1290, "NOVA-8 · 8-bit CPU · 16-bit address space", 14, "#94A3B8", "normal", "start"))
     out.append("</svg>")
     return "\n".join(out)
@@ -96,6 +97,30 @@ def flags_strip(y, color, highlight):
         out.append(rect(x, y, 200, 60, fill, stroke, rx=14, sw=2))
         out.append(text(x + 100, y + 38, f"{name} = {value}", 22, lc, "bold"))
     return "\n".join(out)
+
+
+def slide_hook(color):
+    body = [
+        rect(70, 230, 450, 330, "#EFF6FF", "#1D4ED8", rx=18, sw=2),
+        text(295, 285, "Signed", 28, "#1E3A8A", "bold"),
+        text(295, 380, "127 > −1", 52, "#1D4ED8", "bold"),
+        text(295, 455, "JGE / JGT jump", 25, "#1E3A8A", "bold"),
+        text(295, 500, "JLT / JLE do not", 20, "#64748B"),
+        rect(560, 230, 450, 330, "#ECFDF5", "#047857", rx=18, sw=2),
+        text(785, 285, "Unsigned", 28, "#064E3B", "bold"),
+        text(785, 380, "127 < 255", 52, "#047857", "bold"),
+        text(785, 455, "JB / JBE jump", 25, "#064E3B", "bold"),
+        text(785, 500, "JAE / JA do not", 20, "#64748B"),
+        text(80, 610, "Same flags:", 22, "#475569", "bold", "start"),
+    ]
+    body.append(flags_strip(630, color, set()))
+    body += [
+        rect(70, 740, 940, 110, "#FFFBEB", "#F59E0B", rx=16),
+        text(90, 785, "Why? CMP sets the flags; the branch picks the test.", 23, "#78350F", "bold", "start"),
+        text(90, 825, "Signed uses S / V. Unsigned uses C. Z handles equality.", 20, "#78350F", "normal", "start"),
+        text(60, 1020, "Next: how CMP forms all four flags →", 22, "#475569", "normal", "start"),
+    ]
+    return header(0, color, "\n".join(body))
 
 
 def slide1(color):
@@ -127,7 +152,7 @@ def slide1(color):
         text(100, 708, "The difference 0x80 is not stored.", 22, "#78350F", "bold", "start"),
         text(100, 744, "Only the flags matter for the branch.", 19, "#78350F", "normal", "start"),
     ]
-    return header(0, color, "\n".join(body))
+    return header(1, color, "\n".join(body))
 
 
 def branch_table(n, color, rows, example, conclusion, flags_highlight):
@@ -160,7 +185,7 @@ def slide2(color):
         ("JLE", "Jump if Less than or Equal (signed)", "Z = 1 or S ≠ V", "not taken"),
     ]
     return branch_table(
-        1, color, rows,
+        2, color, rows,
         "A = 127, B = −1  →  127 > −1",
         ("S = 1, V = 1  →  S = V",
          "JGE and JGT jump; JLT and JLE do not."),
@@ -176,7 +201,7 @@ def slide3(color):
         ("JBE", "Jump if Below or Equal (unsigned)", "C = 1 or Z = 1", "taken"),
     ]
     return branch_table(
-        2, color, rows,
+        3, color, rows,
         "A = 127, B = 255  →  127 < 255",
         ("C = 1  →  127 < 255",
          "JB and JBE jump; JAE and JA do not."),
@@ -210,24 +235,26 @@ def slide4(color):
         text(100, 722, "Z handles equality in both.", 20, "#78350F", "normal", "start"),
         text(60, 820, "CMP sets the flags once; each branch tests its own condition.", 20, "#475569", "normal", "start"),
     ]
-    return header(3, color, "\n".join(body))
+    return header(4, color, "\n".join(body))
 
 
 def render_slide(n, progress=1.0):
     color = SLIDE_COLORS[n]
     if n == 0:
-        svg = slide1(color)
+        svg = slide_hook(color)
     elif n == 1:
-        svg = slide2(color)
+        svg = slide1(color)
     elif n == 2:
+        svg = slide2(color)
+    elif n == 3:
         svg = slide3(color)
     else:
         svg = slide4(color)
-    seg_x = 60 + n * 240
-    fill_w = max(0.0, min(220.0, 220.0 * progress))
-    old = f'<rect x="{seg_x}" y="1308" width="220" height="8" rx="4" fill="{color}"/>'
+    seg_x = 60 + n * 196
+    fill_w = max(0.0, min(176.0, 176.0 * progress))
+    old = f'<rect x="{seg_x}" y="1308" width="176" height="8" rx="4" fill="{color}"/>'
     new = (
-        f'<rect x="{seg_x}" y="1308" width="220" height="8" rx="4" fill="#E2E8F0"/>'
+        f'<rect x="{seg_x}" y="1308" width="176" height="8" rx="4" fill="#E2E8F0"/>'
         f'<rect x="{seg_x}" y="1308" width="{fill_w:.2f}" height="8" rx="4" fill="{color}"/>'
     )
     return svg.replace(old, new)
@@ -235,7 +262,7 @@ def render_slide(n, progress=1.0):
 
 def main():
     at = 0
-    for n in range(4):
+    for n in range(5):
         for i in range(int(FPS * SLIDE_SECONDS)):
             p = i / (FPS * SLIDE_SECONDS)
             svg = render_slide(n, p)
@@ -243,12 +270,12 @@ def main():
             subprocess.run(["rsvg-convert", "-w", str(W), str(SVG_DIR / f"frame_{at:04d}.svg"),
                             "-o", str(PNG_DIR / f"frame_{at:04d}.png")], check=True)
             at += 1
-    for n in range(4):
+    for n in range(5):
         svg = render_slide(n, 1.0)
         (SVG_DIR / f"slide{n+1}.svg").write_text(svg)
         subprocess.run(["rsvg-convert", "-w", str(W), str(SVG_DIR / f"slide{n+1}.svg"),
                         "-o", str(PNG_DIR / f"slide{n+1}.png")], check=True)
-    print(f"rendered {at} frames and 4 slides")
+    print(f"rendered {at} frames and 5 slides")
 
 
 if __name__ == "__main__":
