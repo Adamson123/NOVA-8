@@ -9,9 +9,8 @@ from pathlib import Path
 W, H = 1080, 1350
 FPS = 20
 SLIDE_SECONDS = 5.0
-HOOK_ANIM_SECONDS = 3.0
-HOOK_SECONDS = 5.0
-FRAMES = int(FPS * (HOOK_SECONDS + 4 * SLIDE_SECONDS))
+ANIM_SECONDS = 3.0
+FRAMES = int(FPS * SLIDE_SECONDS * 5)
 OUT = Path("/tmp/nova8-compare-simple")
 SVG_DIR = OUT / "svg"
 PNG_DIR = OUT / "png"
@@ -218,9 +217,13 @@ def slide_hook(color, p=1.0):
                       next_op, 0, 10 * (1 - next_op)))
     return header(0, color, "\n".join(body))
 
-def slide1(color):
-    body = [
-        text(60, 222, "A = 127 (0x7F)   B = 255 (0xFF) = −1 signed = 255 unsigned", 19, "#475569", "normal", "start"),
+def slide1(color, p=1.0):
+    body = []
+    ex = text(60, 222, "A = 127 (0x7F)   B = 255 (0xFF) = −1 signed = 255 unsigned", 19, "#475569", "normal", "start")
+    op = ease(seg(p, 0.0, 0.15))
+    body.append(group(ex, op, 0, 10 * (1 - op)))
+
+    diagram = "\n".join([
         rect(80, 255, 190, 115, "#FEF3C7", "#B45309", rx=14),
         text(175, 305, "A", 30, "#78350F", "bold"),
         text(175, 340, "0x7F", 21, "#78350F"),
@@ -238,43 +241,65 @@ def slide1(color):
         arrow(270, 312, 520, 312),
         arrow(480, 312, 520, 312),
         arrow(770, 312, 810, 312),
-    ]
-    for label, x in [("Z = 0", 80), ("C = 1", 310), ("S = 1", 540), ("V = 1", 770)]:
-        body.append(rect(x, 420, 200, 82, "#FFFBEB", "#B45309", rx=16))
-        body.append(text(x + 100, 472, label, 27, "#78350F", "bold"))
-    body += [
-        text(60, 565, "Z = Zero (result is zero)   ·   C = Carry/Borrow (A < B unsigned)", 19, "#78350F", "normal", "start"),
-        text(60, 607, "S = Sign (sign bit)   ·   V = Overflow (signed overflow)", 19, "#78350F", "normal", "start"),
-        rect(80, 670, 920, 100, "#FFFBEB", "#F59E0B", rx=16),
-        text(100, 708, "The difference 0x80 is not stored.", 22, "#78350F", "bold", "start"),
-        text(100, 744, "Only the flags matter for the branch.", 19, "#78350F", "normal", "start"),
-    ]
+    ])
+    op = ease(seg(p, 0.08, 0.28))
+    body.append(group(diagram, op, 0, 18 * (1 - op)))
+
+    for i, (label, x) in enumerate([("Z = 0", 80), ("C = 1", 310), ("S = 1", 540), ("V = 1", 770)]):
+        pop = ease(seg(p, 0.30 + i * 0.04, 0.40 + i * 0.04))
+        pill = (
+            rect(x, 420, 200, 82, "#FFFBEB", "#B45309", rx=16)
+            + text(x + 100, 472, label, 27, "#78350F", "bold")
+        )
+        body.append(group(pill, pop, 0, 12 * (1 - pop)))
+
+    defs = (
+        text(60, 565, "Z = Zero (result is zero)   ·   C = Carry/Borrow (A < B unsigned)", 19, "#78350F", "normal", "start")
+        + text(60, 607, "S = Sign (sign bit)   ·   V = Overflow (signed overflow)", 19, "#78350F", "normal", "start")
+    )
+    op = ease(seg(p, 0.55, 0.70))
+    body.append(group(defs, op, 0, 12 * (1 - op)))
+
+    take = (
+        rect(80, 670, 920, 100, "#FFFBEB", "#F59E0B", rx=16)
+        + text(100, 708, "The difference 0x80 is not stored.", 22, "#78350F", "bold", "start")
+        + text(100, 744, "Only the flags matter for the branch.", 19, "#78350F", "normal", "start")
+    )
+    op = ease(seg(p, 0.75, 0.90))
+    body.append(group(take, op, 0, 18 * (1 - op)))
     return header(1, color, "\n".join(body))
 
-
-def branch_table(n, color, rows, example, conclusion, flags_highlight):
-    body = [text(60, 222, example, 24, color, "bold", "start")]
-    body.append(flags_strip(255, color, flags_highlight))
+def branch_table(n, color, rows, example, conclusion, flags_highlight, p=1.0):
+    body = []
+    op = ease(seg(p, 0.0, 0.15))
+    body.append(group(text(60, 222, example, 24, color, "bold", "start"), op, 0, 10 * (1 - op)))
+    op = ease(seg(p, 0.08, 0.22))
+    body.append(group(flags_strip(255, color, flags_highlight), op, 0, 12 * (1 - op)))
     y = 345
-    for op, full, cond, state in rows:
+    for i, (op_code, full, cond, state) in enumerate(rows):
         taken = state == "taken"
         fill = "#DCFCE7" if taken else "#F1F5F9"
         stroke = "#16A34A" if taken else "#CBD5E1"
         lc = "#166534" if taken else "#64748B"
-        body.append(rect(80, y, 920, 88, fill, stroke, rx=12))
-        body.append(text(104, y + 32, f"{op} · {full}", 19, lc, "bold", "start"))
-        body.append(text(104, y + 63, f"if {cond}", 19, lc, "normal", "start"))
-        body.append(text(976, y + 55, state, 18, lc, "bold", "end"))
+        row = (
+            rect(80, y, 920, 88, fill, stroke, rx=12)
+            + text(104, y + 32, f"{op_code} · {full}", 19, lc, "bold", "start")
+            + text(104, y + 63, f"if {cond}", 19, lc, "normal", "start")
+            + text(976, y + 55, state, 18, lc, "bold", "end")
+        )
+        op = ease(seg(p, 0.25 + i * 0.08, 0.39 + i * 0.08))
+        body.append(group(row, op, 0, 14 * (1 - op)))
         y += 106
-    body += [
-        rect(80, 780, 920, 120, "#DCFCE7", "#16A34A", rx=16),
-        text(100, 825, conclusion[0], 23, "#166534", "bold", "start"),
-        text(100, 865, conclusion[1], 20, "#166534", "normal", "start"),
-    ]
+    conclusion_strip = (
+        rect(80, 780, 920, 120, "#DCFCE7", "#16A34A", rx=16)
+        + text(100, 825, conclusion[0], 23, "#166534", "bold", "start")
+        + text(100, 865, conclusion[1], 20, "#166534", "normal", "start")
+    )
+    op = ease(seg(p, 0.65, 0.80))
+    body.append(group(conclusion_strip, op, 0, 16 * (1 - op)))
     return header(n, color, "\n".join(body))
 
-
-def slide2(color):
+def slide2(color, p=1.0):
     rows = [
         ("JLT", "Jump if Less Than (signed)", "S ≠ V", "not taken"),
         ("JGE", "Jump if Greater than or Equal (signed)", "S = V", "taken"),
@@ -287,10 +312,11 @@ def slide2(color):
         ("S = 1, V = 1  →  S = V",
          "JGE and JGT jump; JLT and JLE do not."),
         {"S", "V"},
+        p,
     )
 
 
-def slide3(color):
+def slide3(color, p=1.0):
     rows = [
         ("JB", "Jump if Below (unsigned)", "C = 1", "taken"),
         ("JAE", "Jump if Above or Equal (unsigned)", "C = 0", "not taken"),
@@ -303,13 +329,17 @@ def slide3(color):
         ("C = 1  →  127 < 255",
          "JB and JBE jump; JAE and JA do not."),
         {"C"},
+        p,
     )
 
 
-def slide4(color):
-    body = [
-        flags_strip(200, color, set()),
-        text(60, 295, "If the condition is true, PC = the 16-bit target.", 22, "#475569", "normal", "start"),
+def slide4(color, p=1.0):
+    body = []
+    op = ease(seg(p, 0.0, 0.15))
+    body.append(group(text(60, 295, "If the condition is true, PC = the 16-bit target.", 22, "#475569", "normal", "start"), op, 0, 10 * (1 - op)))
+    op = ease(seg(p, 0.08, 0.22))
+    body.append(group(flags_strip(200, color, set()), op, 0, 12 * (1 - op)))
+    flow = "\n".join([
         rect(80, 320, 280, 100, "#EEF2FF", "#818CF8", rx=14),
         text(220, 365, "Fetch branch", 24, "#312E81", "bold"),
         text(220, 397, "3 bytes", 18, "#312E81"),
@@ -321,32 +351,42 @@ def slide4(color):
         text(860, 397, "true?", 20, "#312E81"),
         arrow(360, 370, 400, 370),
         arrow(680, 370, 720, 370),
+    ])
+    op = ease(seg(p, 0.25, 0.45))
+    body.append(group(flow, op, 0, 18 * (1 - op)))
+    truefalse = "\n".join([
         rect(80, 480, 450, 110, "#DCFCE7", "#16A34A", rx=14),
         text(305, 525, "True → PCL = TR, PCH = MDR", 21, "#166534", "bold"),
         text(305, 560, "PC = target", 21, "#166534"),
         rect(570, 480, 430, 110, "#FEE2E2", "#DC2626", rx=14),
         text(785, 525, "False → PC unchanged", 21, "#991B1B", "bold"),
         text(785, 560, "continues after branch", 19, "#991B1B"),
-        rect(80, 640, 920, 115, "#FFFBEB", "#F59E0B", rx=16),
-        text(100, 682, "Signed uses S / V.  Unsigned uses C.", 25, "#78350F", "bold", "start"),
-        text(100, 722, "Z handles equality in both.", 20, "#78350F", "normal", "start"),
-        text(60, 820, "CMP sets the flags once; each branch tests its own condition.", 20, "#475569", "normal", "start"),
-    ]
+    ])
+    op = ease(seg(p, 0.50, 0.65))
+    body.append(group(truefalse, op, 0, 16 * (1 - op)))
+    take = (
+        rect(80, 640, 920, 115, "#FFFBEB", "#F59E0B", rx=16)
+        + text(100, 682, "Signed uses S / V.  Unsigned uses C.", 25, "#78350F", "bold", "start")
+        + text(100, 722, "Z handles equality in both.", 20, "#78350F", "normal", "start")
+    )
+    op = ease(seg(p, 0.70, 0.85))
+    body.append(group(take, op, 0, 16 * (1 - op)))
+    op = ease(seg(p, 0.82, 0.95))
+    body.append(group(text(60, 820, "CMP sets the flags once; each branch tests its own condition.", 20, "#475569", "normal", "start"), op, 0, 10 * (1 - op)))
     return header(4, color, "\n".join(body))
-
 
 def render_slide(n, progress=1.0, bar_progress=None):
     color = SLIDE_COLORS[n]
     if n == 0:
         svg = slide_hook(color, progress)
     elif n == 1:
-        svg = slide1(color)
+        svg = slide1(color, progress)
     elif n == 2:
-        svg = slide2(color)
+        svg = slide2(color, progress)
     elif n == 3:
-        svg = slide3(color)
+        svg = slide3(color, progress)
     else:
-        svg = slide4(color)
+        svg = slide4(color, progress)
     if bar_progress is None:
         bar_progress = progress
     seg_x = 60 + n * 196
@@ -358,7 +398,6 @@ def render_slide(n, progress=1.0, bar_progress=None):
     )
     return svg.replace(old, new)
 
-
 def main():
     for pattern in ("frame_*.svg", "frame_*.png"):
         for directory in (SVG_DIR, PNG_DIR):
@@ -366,15 +405,10 @@ def main():
                 old.unlink()
     at = 0
     for n in range(5):
-        duration = HOOK_SECONDS if n == 0 else SLIDE_SECONDS
-        for i in range(int(FPS * duration)):
+        for i in range(int(FPS * SLIDE_SECONDS)):
             local = i / FPS
-            if n == 0:
-                p = min(1.0, local / HOOK_ANIM_SECONDS)
-                bar = min(1.0, local / HOOK_SECONDS)
-            else:
-                p = local / SLIDE_SECONDS
-                bar = p
+            p = min(1.0, local / ANIM_SECONDS)
+            bar = min(1.0, local / SLIDE_SECONDS)
             svg = render_slide(n, p, bar)
             (SVG_DIR / f"frame_{at:04d}.svg").write_text(svg)
             subprocess.run(["rsvg-convert", "-w", str(W), str(SVG_DIR / f"frame_{at:04d}.svg"),

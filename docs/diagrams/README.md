@@ -70,7 +70,7 @@ The animation highlights CMP flag generation, the signed and unsigned branch tab
 
 ## Simple comparison explainer (5 slides, hook first)
 
-This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text. Slide 1 is the hook: 3 seconds of animation followed by a 2-second hold (5 s total); the other slides are 5 seconds each.
+This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text. All five slides animate for 3 seconds and then hold for 2 seconds (5 s each).
 
 - `nova8-compare-simple-1.png` — hook: same CMP, two answers (`127 > −1` signed, `127 < 255` unsigned)
 - `nova8-compare-simple-2.png` — CMP = Compare (A − B), sets flags
@@ -119,12 +119,12 @@ For future project-progress posts, use the same 5-slide 4:5 structure:
 
 Export as:
 
-- **MP4 (primary)** — native LinkedIn video, 4:5, 15–20 s, hook in the first 2 seconds, muted autoplay.
+- **MP4 (primary)** — native LinkedIn video, 4:5, 15–30 s, hook in the first 2 seconds, muted autoplay.
 - **PDF carousel (companion)** — same slides, for saves/dwell time and people who want to read at their own pace.
 - **GIF** — YouTube Community post.
 
 Keep external links out of the post body; put them in the first comment. Make the repo or a hosted diagram page public if you want people to click through.
 
-The first slide (hook) is animated for 3 seconds: the **Signed** answer slides in, then the **Unsigned** answer, then the four flags pop in and flash, followed by the takeaway. It then holds its final state for 2 more seconds (5 s total). The remaining slides are 5 seconds each. The static PDF/PNG shows the final hook state.
+Every slide animates for 3 seconds and then holds its final state for 2 seconds (5 s each). The hook animates the **Signed** and **Unsigned** answers, the flag flash, and the takeaway. The CMP slide reveals the diagram, flags, definitions, and takeaway. The signed/unsigned slides reveal the flags, rows, and conclusion. The PC slide reveals the flags, flow, true/false branches, and takeaway. Static PDF/PNGs show the final states.
 
 The simple explainer uses Lucide icons (ISC-licensed, stored under `docs/diagrams/icons/`): `lightbulb` for the hook, `scale` for CMP, `calculator` for ALU, `flag` for flags, `git-branch` for branch tables, and `split` for the PC-update flow.
