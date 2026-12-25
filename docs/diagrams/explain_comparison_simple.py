@@ -16,6 +16,7 @@ PNG_DIR = OUT / "png"
 SVG_DIR.mkdir(parents=True, exist_ok=True)
 PNG_DIR.mkdir(parents=True, exist_ok=True)
 FONT = "Liberation Sans, DejaVu Sans, sans-serif"
+ICON_DIR = Path(__file__).parent / "icons"
 
 SLIDE_COLORS = ["#0F172A", "#B45309", "#1D4ED8", "#047857", "#4338CA"]
 SLIDE_TITLES = [
@@ -25,6 +26,7 @@ SLIDE_TITLES = [
     "4 · Unsigned branches",
     "5 · How the branch updates PC",
 ]
+SLIDE_ICONS = ["lightbulb", "scale", "git-branch", "git-branch", "split"]
 
 
 def clamp(x):
@@ -45,6 +47,29 @@ def group(content, opacity=1.0, dx=0.0, dy=0.0):
     if opacity <= 0.001:
         return ""
     return f'<g opacity="{opacity:.3f}" transform="translate({dx:.2f} {dy:.2f})">{content}</g>'
+
+
+def icon_inner(name):
+    raw = (ICON_DIR / f"{name}.svg").read_text()
+    svg_start = raw.find("<svg")
+    open_end = raw.find(">", svg_start)
+    return raw[open_end + 1: raw.rfind("</svg>")]
+
+
+def icon(name, x, y, size=24, color="#0F172A", sw=2):
+    inner = icon_inner(name)
+    return (
+        f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="0 0 24 24" '
+        f'fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="round" '
+        f'stroke-linejoin="round">{inner}</svg>'
+    )
+
+
+def icon_badge(x, y, color, name, size=44):
+    out = [rect(x, y, size, size, "#FFFFFF", color, rx=12, sw=2)]
+    offset = (size - 24) / 2
+    out.append(icon(name, x + offset, y + offset, 24, color))
+    return "".join(out)
 
 
 def esc(s):
@@ -87,7 +112,8 @@ def header(n, color, body):
         text(60, 70, "NOVA-8 · CMP + branches", 36, "#0F172A", "bold", "start"),
         text(60, 108, "One subtraction, two interpretations", 22, "#475569", "normal", "start"),
         text(1020, 70, f"{n + 1} / 5", 18, "#94A3B8", "bold", "end"),
-        text(60, 170, SLIDE_TITLES[n], 31, color, "bold", "start"),
+        icon_badge(60, 142, color, SLIDE_ICONS[n]),
+        text(120, 170, SLIDE_TITLES[n], 31, color, "bold", "start"),
     ]
     return "\n".join(out) + "\n" + body + "\n" + footer(n, color)
 
@@ -154,6 +180,7 @@ def slide_hook(color, p=1.0):
 
     # Flags label + pills; each pill pops in and then flashes
     label_op = ease(seg(p, 0.54, 0.64))
+    body.append(icon("flag", 56, 590, 22, "#475569"))
     body.append(group(text(80, 610, "Same flags:", 22, "#475569", "bold", "start"),
                       label_op, 0, 10 * (1 - label_op)))
     for i, (name, value) in enumerate([("Z", "0"), ("C", "1"), ("S", "1"), ("V", "1")]):
@@ -199,9 +226,11 @@ def slide1(color):
         text(385, 305, "B", 30, "#78350F", "bold"),
         text(385, 340, "0xFF", 21, "#78350F"),
         rect(520, 255, 250, 115, "#FFE4E6", "#BE123C", rx=14),
+        icon("calculator", 540, 268, 24, "#881337"),
         text(645, 305, "ALU", 28, "#881337", "bold"),
         text(645, 340, "A − B", 21, "#881337"),
         rect(810, 255, 190, 115, "#FEF3C7", "#B45309", rx=14),
+        icon("flag", 828, 268, 24, "#78350F"),
         text(905, 305, "Flags", 24, "#78350F", "bold"),
         text(905, 340, "Z C S V", 20, "#78350F", "bold"),
         arrow(270, 312, 520, 312),
