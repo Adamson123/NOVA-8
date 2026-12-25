@@ -173,3 +173,30 @@ The example uses main PC `0x0823`, timer interrupt `IRQ0`, a vector-table entry 
 The two IRQ lines currently wired in `Computer::listen_for_irqs` are timer (`IRQ0`) and disk (`IRQ1`); the keyboard IRQ line is commented out.
 
 Icons: `bell-ring`, `timer`, `hard-drive`, `workflow`, `cpu`, `save`, `layers`, `route`, and `rotate-ccw` (Lucide, ISC, stored under `docs/diagrams/icons/`).
+
+## Single-scene interrupt loop (no pages)
+
+The interrupt idea also works as one continuous 15-second loop, with no slide cuts:
+
+- `nova8-interrupt-loop.mp4` — 15 s, 1080×1350, 20 fps H.264
+- `nova8-interrupt-loop.gif` — 15 s GIF
+- `nova8-interrupt-loop.webp` — 15 s animated WebP
+- `nova8-interrupt-loop-poster.png` / `.svg` — static poster frame
+
+A moving token travels around the detour ring:
+
+**main 0x0823 → IRQ controller → save PC → vector table → handler → RET → main 0x0823**
+
+Each panel glows when active, and the CPU panel shows the live `PC` and `SP` values. The loop has no page transitions; the 5-page carousel remains available for people who want to read at their own pace.
+
+Re-render:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_interrupts_loop.py
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-loop/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-interrupt-loop.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-loop/png/frame_%04d.png \
+  -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-interrupt-loop.gif
+```
