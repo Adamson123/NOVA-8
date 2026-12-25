@@ -1,0 +1,42 @@
+# NOVA-8 diagrams
+
+## Files
+
+- `nova8-architecture.d2` — D2 source for the static architecture diagram
+- `nova8-architecture.svg` / `.png` — rendered static diagram
+- `animate_nova8.py` — generates the 4:5 instruction-cycle animation frames (SVG → PNG)
+- `nova8-cycle.mp4` — 6 s, 1080×1350, 20 fps H.264 video (best for LinkedIn video)
+- `nova8-cycle.gif` — 6 s, 1080×1350, 15 fps GIF (YouTube Community image post)
+- `nova8-cycle.webp` — 6 s, 1080×1350, animated WebP (web-friendly version)
+
+## Re-render
+
+Static diagram:
+
+```bash
+d2 --layout elk docs/diagrams/nova8-architecture.d2 docs/diagrams/nova8-architecture.svg
+rsvg-convert -w 3000 docs/diagrams/nova8-architecture.svg -o docs/diagrams/nova8-architecture.png
+```
+
+Animation (requires `rsvg-convert` and `ffmpeg`):
+
+```bash
+python3 docs/diagrams/animate_nova8.py
+ffmpeg -y -framerate 20 -i /tmp/nova8-anim/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-cycle.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-anim/png/frame_%04d.png \
+  -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-cycle.gif
+ffmpeg -y -framerate 20 -i /tmp/nova8-anim/png/frame_%04d.png \
+  -c:v libwebp_anim -loop 0 -q:v 80 -compression_level 6 \
+  docs/diagrams/nova8-cycle.webp
+```
+
+## Posting notes
+
+- YouTube Community: upload the GIF as an image/GIF post. YouTube serves animated GIFs as animated WebP.
+- LinkedIn: use the MP4 for a motion/video post (smoother, higher quality). LinkedIn also accepts GIFs, but the frame/pixel limits can make a 1080×1350 GIF too large; MP4 is safer.
+- The GIF is 90 frames at 15 fps; the WebP and MP4 are 120 frames at 20 fps.
+- The animation shows Overview → Fetch → Decode → Execute → Interrupt, looping back to overview.
+- The repo is private; if you link to it in a public post, make the repo or a hosted diagram page public first.

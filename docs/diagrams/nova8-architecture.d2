@@ -1,0 +1,336 @@
+# Render: d2 --layout elk docs/diagrams/nova8-architecture.d2 docs/diagrams/nova8-architecture.svg
+
+direction: down
+
+classes: {
+  system: {
+    style: {
+      fill: "#F8FAFC"
+      stroke: "#334155"
+      stroke-width: 2
+      border-radius: 12
+      font-color: "#0F172A"
+      font-size: 18
+      bold: true
+    }
+  }
+  cpu_box: {
+    style: {
+      fill: "#FFFBEB"
+      stroke: "#D97706"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#78350F"
+      font-size: 16
+      bold: true
+    }
+  }
+  cpu: {
+    style: {
+      fill: "#FEF3C7"
+      stroke: "#B45309"
+      stroke-width: 1.5
+      border-radius: 8
+      font-color: "#78350F"
+      font-size: 13
+    }
+  }
+  control: {
+    style: {
+      fill: "#EEF2FF"
+      stroke: "#4338CA"
+      stroke-width: 1.5
+      border-radius: 8
+      font-color: "#312E81"
+      font-size: 13
+    }
+  }
+  alu: {
+    style: {
+      fill: "#FFE4E6"
+      stroke: "#BE123C"
+      stroke-width: 1.5
+      border-radius: 8
+      font-color: "#881337"
+      font-size: 13
+    }
+  }
+  memory: {
+    style: {
+      fill: "#D1FAE5"
+      stroke: "#047857"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#064E3B"
+      font-size: 14
+      bold: true
+    }
+  }
+  memory_node: {
+    style: {
+      fill: "#ECFDF5"
+      stroke: "#059669"
+      stroke-width: 1.5
+      font-color: "#064E3B"
+      font-size: 13
+    }
+  }
+  device: {
+    style: {
+      fill: "#DBEAFE"
+      stroke: "#1D4ED8"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#1E3A8A"
+      font-size: 14
+      bold: true
+    }
+  }
+  device_node: {
+    style: {
+      fill: "#EFF6FF"
+      stroke: "#2563EB"
+      stroke-width: 1.5
+      border-radius: 6
+      font-color: "#1E3A8A"
+      font-size: 13
+    }
+  }
+  irq: {
+    style: {
+      fill: "#FCE7F3"
+      stroke: "#BE185D"
+      stroke-width: 2
+      border-radius: 10
+      font-color: "#831843"
+      font-size: 14
+      bold: true
+    }
+  }
+  irq_node: {
+    style: {
+      fill: "#FDF2F8"
+      stroke: "#DB2777"
+      stroke-width: 1.5
+      border-radius: 6
+      font-color: "#831843"
+      font-size: 13
+    }
+  }
+  bus: {
+    style: {
+      fill: "#E2E8F0"
+      stroke: "#475569"
+      stroke-width: 2
+      border-radius: 6
+      font-color: "#1E293B"
+      font-size: 13
+      bold: true
+    }
+  }
+  legend: {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#CBD5E1"
+      stroke-width: 1
+      border-radius: 10
+      font-color: "#334155"
+      font-size: 13
+    }
+  }
+}
+
+style.fill: "#FFFFFF"
+
+title: "NOVA-8 · 8-bit CPU with 16-bit addressing" {
+  shape: text
+  style.font-size: 26
+  style.bold: true
+  style.font-color: "#0F172A"
+}
+
+computer: "NOVA-8 Computer" {
+  class: system
+  direction: right
+
+  cpu: "CPU" {
+    class: cpu_box
+    direction: down
+
+    bus: "Internal Bus · WBus (16-bit)" {
+      class: bus
+      shape: rectangle
+    }
+
+    registers: "Registers" {
+      class: cpu_box
+      direction: down
+
+      data8: "A · B · C · MDR · IR · TMP\n8-bit data" {
+        class: cpu
+        shape: rectangle
+      }
+
+      addr16: "PC · MAR · SP · TR\n16-bit address / pointer" {
+        class: cpu
+        shape: rectangle
+      }
+
+      flags: "Flags\nZ · C · S · V" {
+        class: cpu
+        shape: rectangle
+      }
+    }
+
+    cu: "Control Unit" {
+      class: control
+      direction: down
+
+      decoder: "Opcode Decoder" {
+        class: control
+        shape: rectangle
+      }
+
+      micro: "Microprogram Table\nopcode × microstep" {
+        class: control
+        shape: rectangle
+      }
+
+      sequencer: "Sequencer" {
+        class: control
+        shape: rectangle
+      }
+    }
+
+    alu: "ALU" {
+      class: alu
+      ops: "ADD · SUB · MUL · DIV\nAND · OR · XOR · NOT\nINC · DEC · CMP" {
+        class: alu
+        shape: rectangle
+      }
+    }
+  }
+
+  memory: "Memory · 64 KiB" {
+    class: memory
+    direction: down
+
+    rom: "ROM\n0x0000 – 0x07FF" {
+      class: memory_node
+      shape: cylinder
+    }
+
+    ram: "RAM\n0x0800 – 0xDFFF" {
+      class: memory_node
+      shape: cylinder
+    }
+
+    vram: "VRAM\n0xE000 – 0xFFFF" {
+      class: memory_node
+      shape: cylinder
+    }
+
+    vector: "Interrupt vector table\nRAM offset 0" {
+      class: memory_node
+      shape: rectangle
+    }
+  }
+
+  devices: "Devices" {
+    class: device
+    direction: down
+
+    timer: "Timer" {
+      class: device_node
+      shape: rectangle
+    }
+
+    keyboard: "Keyboard" {
+      class: device_node
+      shape: rectangle
+    }
+
+    disk: "Disk\nsector 256 B" {
+      class: device_node
+      shape: cylinder
+    }
+  }
+
+  interrupts: "Interrupt Controller" {
+    class: irq
+    direction: down
+
+    irr: "IRR · pending" {
+      class: irq_node
+      shape: rectangle
+    }
+
+    imr: "IMR · mask" {
+      class: irq_node
+      shape: rectangle
+    }
+
+    isr: "ISR · in service" {
+      class: irq_node
+      shape: rectangle
+    }
+  }
+}
+
+computer.cpu.bus <-> computer.memory: "address / data / control" {
+  style.stroke: "#1D4ED8"
+  style.stroke-width: 2
+  style.font-color: "#1E3A8A"
+}
+
+computer.cpu.bus <-> computer.devices: "port-mapped I/O · IN / OUT" {
+  style.stroke: "#1D4ED8"
+  style.stroke-width: 2
+  style.font-color: "#1E3A8A"
+}
+
+computer.cpu.registers <-> computer.cpu.alu: "operands / result" {
+  style.stroke: "#BE123C"
+  style.stroke-width: 1.5
+  style.font-color: "#881337"
+}
+
+computer.cpu.cu -> computer.cpu.registers: "micro-ops" {
+  style.stroke: "#4338CA"
+  style.stroke-width: 1.5
+  style.stroke-dash: 4
+  style.font-color: "#312E81"
+}
+
+computer.cpu.cu -> computer.cpu.alu: "ALU control" {
+  style.stroke: "#4338CA"
+  style.stroke-width: 1.5
+  style.stroke-dash: 4
+  style.font-color: "#312E81"
+}
+
+computer.devices -> computer.interrupts: "IRQ lines" {
+  style.stroke: "#BE185D"
+  style.stroke-width: 1.5
+  style.stroke-dash: 4
+  style.font-color: "#831843"
+}
+
+computer.interrupts -> computer.cpu.cu: "request / vector" {
+  style.stroke: "#BE185D"
+  style.stroke-width: 2
+  style.font-color: "#831843"
+}
+
+legend: "Legend" {
+  class: legend
+  direction: right
+
+  l_cpu: "CPU" { class: cpu }
+  l_control: "Control" { class: control }
+  l_alu: "ALU" { class: alu }
+  l_memory: "Memory" { class: memory }
+  l_devices: "Devices" { class: device }
+  l_irq: "Interrupts" { class: irq }
+  l_bus: "Bus" { class: bus }
+}
