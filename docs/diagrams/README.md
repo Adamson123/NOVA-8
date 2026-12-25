@@ -128,3 +128,48 @@ Keep external links out of the post body; put them in the first comment. Make th
 Every slide animates for 3 seconds and then holds its final state for 2 seconds (5 s each). The hook animates the **Signed** and **Unsigned** answers, the flag flash, and the takeaway. The CMP slide reveals the diagram, flags, definitions, and takeaway. The signed/unsigned slides reveal the flags, rows, and conclusion. The PC slide reveals the flags, flow, true/false branches, and takeaway. Static PDF/PNGs show the final states.
 
 The simple explainer uses Lucide icons (ISC-licensed, stored under `docs/diagrams/icons/`): `lightbulb` for the hook, `scale` for CMP, `calculator` for ALU, `flag` for flags, `git-branch` for branch tables, and `split` for the PC-update flow.
+
+## Interrupt explainer (5 slides)
+
+Files:
+
+- `nova8-interrupt-simple-1.png` — hook: an interrupt is a detour (main → handler → resume)
+- `nova8-interrupt-simple-2.png` — timer (IRQ0) and disk (IRQ1) raise an IRQ
+- `nova8-interrupt-simple-3.png` — controller: IRR pending, IMR mask, ISR in service; CPU accepts only between instructions
+- `nova8-interrupt-simple-4.png` — push PC, read the vector table at `0x0800`, load the handler address
+- `nova8-interrupt-simple-5.png` — `RET` pops the saved PC; main resumes
+- `nova8-interrupt-simple-carousel.pdf` — 5-page PDF carousel
+- `nova8-interrupt-simple-cycle.mp4` — 25 s, 1080×1350, 20 fps H.264
+- `nova8-interrupt-simple-cycle.gif` — 25 s, 1080×1350, 15 fps GIF
+- `nova8-interrupt-simple-cycle.webp` — 25 s, animated WebP
+- `explain_interrupts_simple.py` — generator
+
+All five slides animate for 3 seconds, then hold their final state for 2 seconds (5 s each, 25 s total).
+
+Re-render:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_interrupts_simple.py
+for n in 1 2 3 4 5; do
+  cp /tmp/nova8-interrupt-simple/png/slide${n}.png \
+    docs/diagrams/nova8-interrupt-simple-${n}.png
+  rsvg-convert -f pdf -o /tmp/nova8-interrupt-simple/slide${n}.pdf \
+    /tmp/nova8-interrupt-simple/svg/slide${n}.svg
+done
+pdfunite /tmp/nova8-interrupt-simple/slide1.pdf /tmp/nova8-interrupt-simple/slide2.pdf \
+  /tmp/nova8-interrupt-simple/slide3.pdf /tmp/nova8-interrupt-simple/slide4.pdf \
+  /tmp/nova8-interrupt-simple/slide5.pdf \
+  docs/diagrams/nova8-interrupt-simple-carousel.pdf
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-simple/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-interrupt-simple-cycle.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-simple/png/frame_%04d.png \
+  -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-interrupt-simple-cycle.gif
+```
+
+The example uses main PC `0x0823`, timer interrupt `IRQ0`, a vector-table entry at `0x0800`/`0x0801`, and handler `0x0851`. It also makes the key limitation explicit: hardware saves the PC only; the handler must preserve `A/B/C` and the flags.
+
+The two IRQ lines currently wired in `Computer::listen_for_irqs` are timer (`IRQ0`) and disk (`IRQ1`); the keyboard IRQ line is commented out.
+
+Icons: `bell-ring`, `timer`, `hard-drive`, `workflow`, `cpu`, `save`, `layers`, `route`, and `rotate-ccw` (Lucide, ISC, stored under `docs/diagrams/icons/`).
