@@ -9,7 +9,9 @@ from pathlib import Path
 W, H = 1080, 1350
 FPS = 20
 SLIDE_SECONDS = 3.0
-FRAMES = int(FPS * SLIDE_SECONDS * 5)
+HOOK_ANIM_SECONDS = 3.0
+HOOK_SECONDS = 6.0
+FRAMES = int(FPS * (HOOK_SECONDS + 4 * SLIDE_SECONDS))
 OUT = Path("/tmp/nova8-compare-simple")
 SVG_DIR = OUT / "svg"
 PNG_DIR = OUT / "png"
@@ -333,7 +335,7 @@ def slide4(color):
     return header(4, color, "\n".join(body))
 
 
-def render_slide(n, progress=1.0):
+def render_slide(n, progress=1.0, bar_progress=None):
     color = SLIDE_COLORS[n]
     if n == 0:
         svg = slide_hook(color, progress)
@@ -345,8 +347,10 @@ def render_slide(n, progress=1.0):
         svg = slide3(color)
     else:
         svg = slide4(color)
+    if bar_progress is None:
+        bar_progress = progress
     seg_x = 60 + n * 196
-    fill_w = max(0.0, min(176.0, 176.0 * progress))
+    fill_w = max(0.0, min(176.0, 176.0 * bar_progress))
     old = f'<rect x="{seg_x}" y="1308" width="176" height="8" rx="4" fill="{color}"/>'
     new = (
         f'<rect x="{seg_x}" y="1308" width="176" height="8" rx="4" fill="#E2E8F0"/>'
@@ -358,9 +362,16 @@ def render_slide(n, progress=1.0):
 def main():
     at = 0
     for n in range(5):
-        for i in range(int(FPS * SLIDE_SECONDS)):
-            p = i / (FPS * SLIDE_SECONDS)
-            svg = render_slide(n, p)
+        duration = HOOK_SECONDS if n == 0 else SLIDE_SECONDS
+        for i in range(int(FPS * duration)):
+            local = i / FPS
+            if n == 0:
+                p = min(1.0, local / HOOK_ANIM_SECONDS)
+                bar = min(1.0, local / HOOK_SECONDS)
+            else:
+                p = local / SLIDE_SECONDS
+                bar = p
+            svg = render_slide(n, p, bar)
             (SVG_DIR / f"frame_{at:04d}.svg").write_text(svg)
             subprocess.run(["rsvg-convert", "-w", str(W), str(SVG_DIR / f"frame_{at:04d}.svg"),
                             "-o", str(PNG_DIR / f"frame_{at:04d}.png")], check=True)
