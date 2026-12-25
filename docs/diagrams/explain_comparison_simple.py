@@ -18,7 +18,7 @@ FONT = "Liberation Sans, DejaVu Sans, sans-serif"
 
 SLIDE_COLORS = ["#B45309", "#1D4ED8", "#047857", "#4338CA"]
 SLIDE_TITLES = [
-    "1 · CMP sets the flags",
+    "1 · CMP = Compare (A − B) → sets flags",
     "2 · Signed branches (two's complement)",
     "3 · Unsigned branches",
     "4 · How the branch updates PC",
@@ -31,15 +31,24 @@ def esc(s):
 
 def text(x, y, s, size=18, color="#0F172A", weight="normal", anchor="middle", **attrs):
     a = " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items())
-    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{FONT}" font-size="{size}" font-weight="{weight}" fill="{color}" {a}>{esc(s)}</text>'
+    return (
+        f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{FONT}" '
+        f'font-size="{size}" font-weight="{weight}" fill="{color}" {a}>{esc(s)}</text>'
+    )
 
 
 def rect(x, y, w, h, fill, stroke, rx=12, sw=2, opacity=1.0):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" opacity="{opacity}"/>'
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" '
+        f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}" opacity="{opacity}"/>'
+    )
 
 
 def arrow(x1, y1, x2, y2, color="#64748B", sw=2):
-    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{sw}" marker-end="url(#arrow)"/>'
+    return (
+        f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" '
+        f'stroke-width="{sw}" marker-end="url(#arrow)"/>'
+    )
 
 
 def header(n, color, body):
@@ -72,17 +81,32 @@ def footer(n, color):
     return "\n".join(out)
 
 
+def flags_strip(y, color, highlight):
+    """Show all four flags, highlighting the ones relevant to this slide."""
+    out = []
+    for i, (name, value) in enumerate([("Z", "0"), ("C", "1"), ("S", "1"), ("V", "1")]):
+        x = 80 + i * 230
+        active = name in highlight
+        if active:
+            fill = "#DCFCE7" if color == "#047857" else "#EFF6FF"
+            stroke = "#16A34A" if color == "#047857" else "#1D4ED8"
+            lc = "#166534" if color == "#047857" else "#1E3A8A"
+        else:
+            fill, stroke, lc = "#FEF3C7", "#B45309", "#78350F"
+        out.append(rect(x, y, 200, 60, fill, stroke, rx=14, sw=2))
+        out.append(text(x + 100, y + 38, f"{name} = {value}", 22, lc, "bold"))
+    return "\n".join(out)
+
+
 def slide1(color):
     body = [
         text(60, 222, "A = 127 (0x7F)   B = 255 (0xFF) = −1 signed = 255 unsigned", 19, "#475569", "normal", "start"),
-        # A and B boxes
         rect(80, 255, 190, 115, "#FEF3C7", "#B45309", rx=14),
         text(175, 305, "A", 30, "#78350F", "bold"),
         text(175, 340, "0x7F", 21, "#78350F"),
         rect(290, 255, 190, 115, "#FEF3C7", "#B45309", rx=14),
         text(385, 305, "B", 30, "#78350F", "bold"),
         text(385, 340, "0xFF", 21, "#78350F"),
-        # ALU and flags
         rect(520, 255, 250, 115, "#FFE4E6", "#BE123C", rx=14),
         text(645, 305, "ALU", 28, "#881337", "bold"),
         text(645, 340, "A − B", 21, "#881337"),
@@ -92,17 +116,13 @@ def slide1(color):
         arrow(270, 312, 520, 312),
         arrow(480, 312, 520, 312),
         arrow(770, 312, 810, 312),
-        # Flag pills
     ]
-    flags = [("Z = 0", 80), ("C = 1", 310), ("S = 1", 540), ("V = 1", 770)]
-    for label, x in flags:
+    for label, x in [("Z = 0", 80), ("C = 1", 310), ("S = 1", 540), ("V = 1", 770)]:
         body.append(rect(x, 420, 200, 82, "#FFFBEB", "#B45309", rx=16))
         body.append(text(x + 100, 472, label, 27, "#78350F", "bold"))
     body += [
-        text(60, 565, "Z = result is zero   ·   C = borrow (A < B unsigned)",
-             20, "#78350F", "normal", "start"),
-        text(60, 607, "S = sign bit   ·   V = signed overflow",
-             20, "#78350F", "normal", "start"),
+        text(60, 565, "Z = Zero (result is zero)   ·   C = Carry/Borrow (A < B unsigned)", 19, "#78350F", "normal", "start"),
+        text(60, 607, "S = Sign (sign bit)   ·   V = Overflow (signed overflow)", 19, "#78350F", "normal", "start"),
         rect(80, 670, 920, 100, "#FFFBEB", "#F59E0B", rx=16),
         text(100, 708, "The difference 0x80 is not stored.", 22, "#78350F", "bold", "start"),
         text(100, 744, "Only the flags matter for the branch.", 19, "#78350F", "normal", "start"),
@@ -110,83 +130,85 @@ def slide1(color):
     return header(0, color, "\n".join(body))
 
 
-def branch_table(n, color, rows, example, conclusion):
-    body = [
-        text(60, 222, example, 24, color, "bold", "start"),
-    ]
-    y = 260
-    for op, cond, state in rows:
+def branch_table(n, color, rows, example, conclusion, flags_highlight):
+    body = [text(60, 222, example, 24, color, "bold", "start")]
+    body.append(flags_strip(255, color, flags_highlight))
+    y = 345
+    for op, full, cond, state in rows:
         taken = state == "taken"
         fill = "#DCFCE7" if taken else "#F1F5F9"
         stroke = "#16A34A" if taken else "#CBD5E1"
         lc = "#166534" if taken else "#64748B"
         body.append(rect(80, y, 920, 88, fill, stroke, rx=12))
-        body.append(text(106, y + 55, op, 26, lc, "bold", "start"))
-        body.append(text(235, y + 55, cond, 23, lc, "normal", "start"))
-        body.append(text(974, y + 55, state, 19, lc, "bold", "end"))
+        body.append(text(104, y + 32, f"{op} · {full}", 19, lc, "bold", "start"))
+        body.append(text(104, y + 63, f"if {cond}", 19, lc, "normal", "start"))
+        body.append(text(976, y + 55, state, 18, lc, "bold", "end"))
         y += 106
     body += [
-        rect(80, 730, 920, 120, "#DCFCE7", "#16A34A", rx=16),
-        text(100, 775, conclusion[0], 24, "#166534", "bold", "start"),
-        text(100, 815, conclusion[1], 21, "#166534", "normal", "start"),
+        rect(80, 780, 920, 120, "#DCFCE7", "#16A34A", rx=16),
+        text(100, 825, conclusion[0], 23, "#166534", "bold", "start"),
+        text(100, 865, conclusion[1], 20, "#166534", "normal", "start"),
     ]
     return header(n, color, "\n".join(body))
 
 
 def slide2(color):
     rows = [
-        ("JLT", "S ≠ V", "not taken"),
-        ("JGE", "S = V", "taken"),
-        ("JGT", "Z = 0 and S = V", "taken"),
-        ("JLE", "Z = 1 or S ≠ V", "not taken"),
+        ("JLT", "Jump if Less Than (signed)", "S ≠ V", "not taken"),
+        ("JGE", "Jump if Greater than or Equal (signed)", "S = V", "taken"),
+        ("JGT", "Jump if Greater Than (signed)", "Z = 0 and S = V", "taken"),
+        ("JLE", "Jump if Less than or Equal (signed)", "Z = 1 or S ≠ V", "not taken"),
     ]
     return branch_table(
         1, color, rows,
         "A = 127, B = −1  →  127 > −1",
         ("S = 1, V = 1  →  S = V",
          "JGE and JGT jump; JLT and JLE do not."),
+        {"S", "V"},
     )
 
 
 def slide3(color):
     rows = [
-        ("JB", "C = 1", "taken"),
-        ("JAE", "C = 0", "not taken"),
-        ("JA", "C = 0 and Z = 0", "not taken"),
-        ("JBE", "C = 1 or Z = 1", "taken"),
+        ("JB", "Jump if Below (unsigned)", "C = 1", "taken"),
+        ("JAE", "Jump if Above or Equal (unsigned)", "C = 0", "not taken"),
+        ("JA", "Jump if Above (unsigned)", "C = 0 and Z = 0", "not taken"),
+        ("JBE", "Jump if Below or Equal (unsigned)", "C = 1 or Z = 1", "taken"),
     ]
     return branch_table(
         2, color, rows,
         "A = 127, B = 255  →  127 < 255",
         ("C = 1  →  127 < 255",
          "JB and JBE jump; JAE and JA do not."),
+        {"C"},
     )
 
 
 def slide4(color):
     body = [
-        text(60, 222, "If the condition is true, PC = the 16-bit target.", 22, "#475569", "normal", "start"),
-        rect(80, 260, 280, 105, "#EEF2FF", "#818CF8", rx=14),
-        text(220, 305, "Fetch branch", 24, "#312E81", "bold"),
-        text(220, 337, "3 bytes", 18, "#312E81"),
-        rect(400, 260, 280, 105, "#EEF2FF", "#818CF8", rx=14),
-        text(540, 305, "Read target", 24, "#312E81", "bold"),
-        text(540, 337, "low / high", 18, "#312E81"),
-        rect(720, 260, 280, 105, "#FFFFFF", "#4338CA", rx=14),
-        text(860, 305, "Condition", 24, "#312E81", "bold"),
-        text(860, 337, "true?", 20, "#312E81"),
-        arrow(360, 312, 400, 312),
-        arrow(680, 312, 720, 312),
-        rect(80, 430, 450, 110, "#DCFCE7", "#16A34A", rx=14),
-        text(305, 475, "True → PCL = TR, PCH = MDR", 21, "#166534", "bold"),
-        text(305, 510, "PC = target", 21, "#166534"),
-        rect(570, 430, 430, 110, "#FEE2E2", "#DC2626", rx=14),
-        text(785, 475, "False → PC unchanged", 21, "#991B1B", "bold"),
-        text(785, 510, "continues after branch", 19, "#991B1B"),
-        rect(80, 590, 920, 115, "#FFFBEB", "#F59E0B", rx=16),
-        text(100, 632, "Signed uses S / V.  Unsigned uses C.", 25, "#78350F", "bold", "start"),
-        text(100, 672, "Z handles equality in both.", 20, "#78350F", "normal", "start"),
-        text(60, 780, "CMP sets the flags once; each branch tests its own condition.", 20, "#475569", "normal", "start"),
+        flags_strip(200, color, set()),
+        text(60, 295, "If the condition is true, PC = the 16-bit target.", 22, "#475569", "normal", "start"),
+        rect(80, 320, 280, 100, "#EEF2FF", "#818CF8", rx=14),
+        text(220, 365, "Fetch branch", 24, "#312E81", "bold"),
+        text(220, 397, "3 bytes", 18, "#312E81"),
+        rect(400, 320, 280, 100, "#EEF2FF", "#818CF8", rx=14),
+        text(540, 365, "Read target", 24, "#312E81", "bold"),
+        text(540, 397, "low / high", 18, "#312E81"),
+        rect(720, 320, 280, 100, "#FFFFFF", "#4338CA", rx=14),
+        text(860, 365, "Condition", 24, "#312E81", "bold"),
+        text(860, 397, "true?", 20, "#312E81"),
+        arrow(360, 370, 400, 370),
+        arrow(680, 370, 720, 370),
+        rect(80, 480, 450, 110, "#DCFCE7", "#16A34A", rx=14),
+        text(305, 525, "True → PCL = TR, PCH = MDR", 21, "#166534", "bold"),
+        text(305, 560, "PC = target", 21, "#166534"),
+        rect(570, 480, 430, 110, "#FEE2E2", "#DC2626", rx=14),
+        text(785, 525, "False → PC unchanged", 21, "#991B1B", "bold"),
+        text(785, 560, "continues after branch", 19, "#991B1B"),
+        rect(80, 640, 920, 115, "#FFFBEB", "#F59E0B", rx=16),
+        text(100, 682, "Signed uses S / V.  Unsigned uses C.", 25, "#78350F", "bold", "start"),
+        text(100, 722, "Z handles equality in both.", 20, "#78350F", "normal", "start"),
+        text(60, 820, "CMP sets the flags once; each branch tests its own condition.", 20, "#475569", "normal", "start"),
     ]
     return header(3, color, "\n".join(body))
 
@@ -201,12 +223,13 @@ def render_slide(n, progress=1.0):
         svg = slide3(color)
     else:
         svg = slide4(color)
-    # Replace the active footer segment with a progress fill.
     seg_x = 60 + n * 240
     fill_w = max(0.0, min(220.0, 220.0 * progress))
     old = f'<rect x="{seg_x}" y="1308" width="220" height="8" rx="4" fill="{color}"/>'
-    new = (f'<rect x="{seg_x}" y="1308" width="220" height="8" rx="4" fill="#E2E8F0"/>'
-           f'<rect x="{seg_x}" y="1308" width="{fill_w:.2f}" height="8" rx="4" fill="{color}"/>')
+    new = (
+        f'<rect x="{seg_x}" y="1308" width="220" height="8" rx="4" fill="#E2E8F0"/>'
+        f'<rect x="{seg_x}" y="1308" width="{fill_w:.2f}" height="8" rx="4" fill="{color}"/>'
+    )
     return svg.replace(old, new)
 
 

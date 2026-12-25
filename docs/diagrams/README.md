@@ -102,3 +102,5 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-compare-simple/png/frame_%04d.png \
 ```
 
 Posting suggestion: use the **PDF carousel** for LinkedIn (readable, swipeable) or the **MP4** for a video post; use the **GIF** for YouTube Community.
+
+The simple explainer now spells out every opcode (e.g. `JLT` = Jump if Less Than, signed; `JB` = Jump if Below, unsigned) and shows all four flags `Z`, `C`, `S`, `V` on every slide. Relevant flags are highlighted on the signed and unsigned slides; the example state is `Z=0 C=1 S=1 V=1` for `127 − (−1)` / `127 − 255`.
