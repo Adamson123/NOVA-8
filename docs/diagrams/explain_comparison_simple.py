@@ -8,9 +8,9 @@ from pathlib import Path
 
 W, H = 1080, 1350
 FPS = 20
-SLIDE_SECONDS = 6.0
+SLIDE_SECONDS = 5.0
 HOOK_ANIM_SECONDS = 3.0
-HOOK_SECONDS = 6.0
+HOOK_SECONDS = 5.0
 FRAMES = int(FPS * (HOOK_SECONDS + 4 * SLIDE_SECONDS))
 OUT = Path("/tmp/nova8-compare-simple")
 SVG_DIR = OUT / "svg"
@@ -360,6 +360,10 @@ def render_slide(n, progress=1.0, bar_progress=None):
 
 
 def main():
+    for pattern in ("frame_*.svg", "frame_*.png"):
+        for directory in (SVG_DIR, PNG_DIR):
+            for old in directory.glob(pattern):
+                old.unlink()
     at = 0
     for n in range(5):
         duration = HOOK_SECONDS if n == 0 else SLIDE_SECONDS

@@ -70,7 +70,7 @@ The animation highlights CMP flag generation, the signed and unsigned branch tab
 
 ## Simple comparison explainer (5 slides, hook first)
 
-This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text. Slide 1 is the hook: 3 seconds of animation followed by a 3-second hold (6 s total); the other slides are 6 seconds each.
+This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text. Slide 1 is the hook: 3 seconds of animation followed by a 2-second hold (5 s total); the other slides are 5 seconds each.
 
 - `nova8-compare-simple-1.png` — hook: same CMP, two answers (`127 > −1` signed, `127 < 255` unsigned)
 - `nova8-compare-simple-2.png` — CMP = Compare (A − B), sets flags
@@ -78,9 +78,9 @@ This is the simpler version for LinkedIn/YouTube: one example throughout, one id
 - `nova8-compare-simple-4.png` — unsigned branches with full opcode names
 - `nova8-compare-simple-5.png` — branch PC update
 - `nova8-compare-simple-carousel.pdf` — 5-page PDF carousel
-- `nova8-compare-simple-cycle.mp4` — 30 s, 1080×1350, 20 fps H.264
-- `nova8-compare-simple-cycle.gif` — 30 s, 1080×1350, 15 fps GIF
-- `nova8-compare-simple-cycle.webp` — 30 s, animated WebP
+- `nova8-compare-simple-cycle.mp4` — 25 s, 1080×1350, 20 fps H.264
+- `nova8-compare-simple-cycle.gif` — 25 s, 1080×1350, 15 fps GIF
+- `nova8-compare-simple-cycle.webp` — 25 s, animated WebP
 - `explain_comparison_simple.py` — generator
 
 Re-render:
@@ -125,6 +125,6 @@ Export as:
 
 Keep external links out of the post body; put them in the first comment. Make the repo or a hosted diagram page public if you want people to click through.
 
-The first slide (hook) is animated for 3 seconds: the **Signed** answer slides in, then the **Unsigned** answer, then the four flags pop in and flash, followed by the takeaway. It then holds its final state for 3 more seconds (6 s total). The remaining slides are 6 seconds each. The static PDF/PNG shows the final hook state.
+The first slide (hook) is animated for 3 seconds: the **Signed** answer slides in, then the **Unsigned** answer, then the four flags pop in and flash, followed by the takeaway. It then holds its final state for 2 more seconds (5 s total). The remaining slides are 5 seconds each. The static PDF/PNG shows the final hook state.
 
 The simple explainer uses Lucide icons (ISC-licensed, stored under `docs/diagrams/icons/`): `lightbulb` for the hook, `scale` for CMP, `calculator` for ALU, `flag` for flags, `git-branch` for branch tables, and `split` for the PC-update flow.
