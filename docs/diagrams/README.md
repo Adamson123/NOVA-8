@@ -124,3 +124,5 @@ Export as:
 - **GIF** — YouTube Community post.
 
 Keep external links out of the post body; put them in the first comment. Make the repo or a hosted diagram page public if you want people to click through.
+
+The first slide (hook) is now animated for the first 3 seconds: the **Signed** answer slides in, then the **Unsigned** answer, then the four flags pop in and flash, followed by the takeaway. The static PDF/PNG shows the final hook state.

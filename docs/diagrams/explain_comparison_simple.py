@@ -2,6 +2,7 @@
 """Simple 4-slide NOVA-8 CMP/branch explainer (static + animation)."""
 from __future__ import annotations
 
+import math
 import subprocess
 from pathlib import Path
 
@@ -24,6 +25,26 @@ SLIDE_TITLES = [
     "4 · Unsigned branches",
     "5 · How the branch updates PC",
 ]
+
+
+def clamp(x):
+    return max(0.0, min(1.0, x))
+
+
+def seg(p, a, b):
+    if b <= a:
+        return 1.0 if p >= b else 0.0
+    return clamp((p - a) / (b - a))
+
+
+def ease(p):
+    return 1.0 - (1.0 - p) ** 3
+
+
+def group(content, opacity=1.0, dx=0.0, dy=0.0):
+    if opacity <= 0.001:
+        return ""
+    return f'<g opacity="{opacity:.3f}" transform="translate({dx:.2f} {dy:.2f})">{content}</g>'
 
 
 def esc(s):
@@ -99,29 +120,74 @@ def flags_strip(y, color, highlight):
     return "\n".join(out)
 
 
-def slide_hook(color):
-    body = [
-        rect(70, 230, 450, 330, "#EFF6FF", "#1D4ED8", rx=18, sw=2),
-        text(295, 285, "Signed", 28, "#1E3A8A", "bold"),
-        text(295, 380, "127 > −1", 52, "#1D4ED8", "bold"),
-        text(295, 455, "JGE / JGT jump", 25, "#1E3A8A", "bold"),
-        text(295, 500, "JLT / JLE do not", 20, "#64748B"),
-        rect(560, 230, 450, 330, "#ECFDF5", "#047857", rx=18, sw=2),
-        text(785, 285, "Unsigned", 28, "#064E3B", "bold"),
-        text(785, 380, "127 < 255", 52, "#047857", "bold"),
-        text(785, 455, "JB / JBE jump", 25, "#064E3B", "bold"),
-        text(785, 500, "JAE / JA do not", 20, "#64748B"),
-        text(80, 610, "Same flags:", 22, "#475569", "bold", "start"),
-    ]
-    body.append(flags_strip(630, color, set()))
-    body += [
-        rect(70, 740, 940, 110, "#FFFBEB", "#F59E0B", rx=16),
-        text(90, 785, "Why? CMP sets the flags; the branch picks the test.", 23, "#78350F", "bold", "start"),
-        text(90, 825, "Signed uses S / V. Unsigned uses C. Z handles equality.", 20, "#78350F", "normal", "start"),
-        text(60, 1020, "Next: how CMP forms all four flags →", 22, "#475569", "normal", "start"),
-    ]
-    return header(0, color, "\n".join(body))
+def slide_hook(color, p=1.0):
+    body = []
+    # Panels fade/slide in
+    panel_op = ease(seg(p, 0.0, 0.12))
+    left_panel = (
+        rect(70, 230, 450, 330, "#EFF6FF", "#1D4ED8", rx=18, sw=2)
+        + text(295, 285, "Signed", 28, "#1E3A8A", "bold")
+    )
+    right_panel = (
+        rect(560, 230, 450, 330, "#ECFDF5", "#047857", rx=18, sw=2)
+        + text(785, 285, "Unsigned", 28, "#064E3B", "bold")
+    )
+    body.append(group(left_panel, panel_op, -25 * (1 - panel_op), 0))
+    body.append(group(right_panel, panel_op, 25 * (1 - panel_op), 0))
 
+    # Answers appear one after the other
+    left_op = ease(seg(p, 0.16, 0.32))
+    left_answer = (
+        text(295, 380, "127 > −1", 52, "#1D4ED8", "bold")
+        + text(295, 455, "JGE / JGT jump", 25, "#1E3A8A", "bold")
+        + text(295, 500, "JLT / JLE do not", 20, "#64748B")
+    )
+    body.append(group(left_answer, left_op, -30 * (1 - left_op), 0))
+
+    right_op = ease(seg(p, 0.34, 0.50))
+    right_answer = (
+        text(785, 380, "127 < 255", 52, "#047857", "bold")
+        + text(785, 455, "JB / JBE jump", 25, "#064E3B", "bold")
+        + text(785, 500, "JAE / JA do not", 20, "#64748B")
+    )
+    body.append(group(right_answer, right_op, 30 * (1 - right_op), 0))
+
+    # Flags label + pills; each pill pops in and then flashes
+    label_op = ease(seg(p, 0.54, 0.64))
+    body.append(group(text(80, 610, "Same flags:", 22, "#475569", "bold", "start"),
+                      label_op, 0, 10 * (1 - label_op)))
+    for i, (name, value) in enumerate([("Z", "0"), ("C", "1"), ("S", "1"), ("V", "1")]):
+        x = 80 + i * 230
+        stem = 0.58 + i * 0.02
+        pop = ease(seg(p, stem, stem + 0.10))
+        pulse = 0.0
+        a = 0.72 + i * 0.035
+        if a <= p <= a + 0.12:
+            pulse = math.sin(math.pi * (p - a) / 0.12)
+        fill = "#FEF3C7"
+        stroke = "#B45309"
+        lc = "#78350F"
+        if pulse > 0:
+            fill = "#FEF08A"
+            stroke = "#F59E0B"
+        pill = rect(x, 630, 200, 60, fill, stroke, rx=14, sw=2)
+        if pulse > 0:
+            pill += rect(x - 3, 627, 206, 66, "none", "#F59E0B", rx=16, sw=7, opacity=0.55 * pulse)
+        pill += text(x + 100, 668, f"{name} = {value}", 22, lc, "bold")
+        body.append(group(pill, pop, 0, 12 * (1 - pop)))
+
+    # Takeaway appears after the answers/flags
+    why_op = ease(seg(p, 0.80, 0.92))
+    why = (
+        rect(70, 740, 940, 110, "#FFFBEB", "#F59E0B", rx=16)
+        + text(90, 785, "Why? CMP sets the flags; the branch picks the test.", 23, "#78350F", "bold", "start")
+        + text(90, 825, "Signed uses S / V. Unsigned uses C. Z handles equality.", 20, "#78350F", "normal", "start")
+    )
+    body.append(group(why, why_op, 0, 18 * (1 - why_op)))
+    next_op = ease(seg(p, 0.86, 0.96))
+    body.append(group(text(60, 1020, "Next: how CMP forms all four flags →", 22, "#475569", "normal", "start"),
+                      next_op, 0, 10 * (1 - next_op)))
+    return header(0, color, "\n".join(body))
 
 def slide1(color):
     body = [
@@ -241,7 +307,7 @@ def slide4(color):
 def render_slide(n, progress=1.0):
     color = SLIDE_COLORS[n]
     if n == 0:
-        svg = slide_hook(color)
+        svg = slide_hook(color, progress)
     elif n == 1:
         svg = slide1(color)
     elif n == 2:
