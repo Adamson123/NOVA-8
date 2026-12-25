@@ -67,3 +67,38 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-compare-anim/png/frame_%04d.png \
 ```
 
 The animation highlights CMP flag generation, the signed and unsigned branch tables, the `127 vs −1` example, and the conditional PC-load micro-ops.
+
+## Simple comparison explainer (4 slides)
+
+This is the simpler version for LinkedIn/YouTube: one example throughout, one idea per slide, larger text, ~3 seconds per slide.
+
+- `nova8-compare-simple-1.png` — CMP sets flags
+- `nova8-compare-simple-2.png` — signed branches
+- `nova8-compare-simple-3.png` — unsigned branches
+- `nova8-compare-simple-4.png` — branch PC update
+- `nova8-compare-simple-carousel.pdf` — 4-page PDF carousel
+- `nova8-compare-simple-cycle.mp4` — 12 s, 1080×1350, 20 fps H.264
+- `nova8-compare-simple-cycle.gif` — 12 s, 1080×1350, 15 fps GIF
+- `nova8-compare-simple-cycle.webp` — 12 s, animated WebP
+- `explain_comparison_simple.py` — generator
+
+Re-render:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_comparison_simple.py
+for n in 1 2 3 4; do
+  rsvg-convert -f pdf -o /tmp/nova8-compare-simple/slide${n}.pdf \
+    /tmp/nova8-compare-simple/svg/slide${n}.svg
+done
+pdfunite /tmp/nova8-compare-simple/slide1.pdf /tmp/nova8-compare-simple/slide2.pdf \
+  /tmp/nova8-compare-simple/slide3.pdf /tmp/nova8-compare-simple/slide4.pdf \
+  docs/diagrams/nova8-compare-simple-carousel.pdf
+ffmpeg -y -framerate 20 -i /tmp/nova8-compare-simple/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-compare-simple-cycle.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-compare-simple/png/frame_%04d.png \
+  -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-compare-simple-cycle.gif
+```
+
+Posting suggestion: use the **PDF carousel** for LinkedIn (readable, swipeable) or the **MP4** for a video post; use the **GIF** for YouTube Community.
