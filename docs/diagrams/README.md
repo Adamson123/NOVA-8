@@ -40,3 +40,30 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-anim/png/frame_%04d.png \
 - The GIF is 90 frames at 15 fps; the WebP and MP4 are 120 frames at 20 fps.
 - The animation shows Overview → Fetch → Decode → Execute → Interrupt, looping back to overview.
 - The repo is private; if you link to it in a public post, make the repo or a hosted diagram page public first.
+
+## CMP + conditional branches explainer
+
+Files:
+
+- `nova8-compare-overview.png` / `.svg` — 4:5 infographic for the signed/unsigned comparison and branch feature
+- `nova8-compare-cycle.mp4` — 8.4 s, 1080×1350, 20 fps H.264 video
+- `nova8-compare-cycle.gif` — 8.4 s, 1080×1350, 15 fps GIF
+- `nova8-compare-cycle.webp` — 8.4 s, 1080×1350, animated WebP
+- `explain_comparison.py` — generator for the frames above
+
+Re-render:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_comparison.py
+ffmpeg -y -framerate 20 -i /tmp/nova8-compare-anim/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-compare-cycle.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-compare-anim/png/frame_%04d.png \
+  -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-compare-cycle.gif
+ffmpeg -y -framerate 20 -i /tmp/nova8-compare-anim/png/frame_%04d.png \
+  -c:v libwebp_anim -loop 0 -q:v 80 -compression_level 6 \
+  docs/diagrams/nova8-compare-cycle.webp
+```
+
+The animation highlights CMP flag generation, the signed and unsigned branch tables, the `127 vs −1` example, and the conditional PC-load micro-ops.

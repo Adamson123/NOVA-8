@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<defs>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#E2E8F0" stroke-width="1"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/></marker>
+</defs>
+<rect width="1080" height="1350" fill="#F8FAFC"/>
+<rect width="1080" height="1350" fill="url(#grid)" opacity="0.45"/>
+<text x="60" y="68" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="38" font-weight="bold" fill="#0F172A" >NOVA-8 · CMP + conditional branches</text>
+<text x="60" y="104" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="20" font-weight="normal" fill="#475569" >Signed vs unsigned comparison on 8-bit A and B</text>
+<rect x="60" y="135" width="960" height="175" rx="16" fill="#FFF7ED" stroke="#B45309" stroke-width="2" opacity="1.0"/>
+<text x="80" y="166" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="17" font-weight="bold" fill="#78350F" >1 · CMP: A − B sets four flags</text>
+<rect x="90" y="176" width="160" height="54" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="2" opacity="1.0"/>
+<text x="170" y="206" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#78350F" >A</text>
+<text x="170" y="225" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="normal" fill="#78350F" >8-bit</text>
+<rect x="90" y="236" width="160" height="54" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="2" opacity="1.0"/>
+<text x="170" y="266" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#78350F" >B</text>
+<text x="170" y="285" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="normal" fill="#78350F" >8-bit</text>
+<rect x="330" y="180" width="260" height="84" rx="10" fill="#FFE4E6" stroke="#BE123C" stroke-width="2" opacity="1.0"/>
+<text x="460" y="222" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="18" font-weight="bold" fill="#881337" >ALU: A − B</text>
+<text x="460" y="244" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="normal" fill="#881337" >result not stored</text>
+<rect x="650" y="180" width="280" height="84" rx="10" fill="#FEF3C7" stroke="#B45309" stroke-width="2" opacity="1.0"/>
+<text x="790" y="208" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="bold" fill="#78350F" >Flags</text>
+<text x="790" y="242" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="21" font-weight="bold" fill="#78350F" >Z   C   S   V</text>
+<line x1="250" y1="203" x2="330" y2="203" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="250" y1="263" x2="330" y2="263" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="590" y1="222" x2="650" y2="222" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="80" y="303" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#78350F" >Z = zero · C = borrow (A &lt; B unsigned) · S = sign · V = signed overflow</text>
+<rect x="60" y="330" width="470" height="255" rx="16" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" opacity="1.0"/>
+<text x="80" y="361" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="17" font-weight="bold" fill="#1E3A8A" >2a · Signed branches (two's complement)</text>
+<rect x="80" y="375" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" opacity="1.0"/>
+<text x="96" y="402" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JLT</text>
+<text x="175" y="402" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >S ≠ V</text>
+<rect x="80" y="421" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" opacity="1.0"/>
+<text x="96" y="448" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JGE</text>
+<text x="175" y="448" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >S = V</text>
+<rect x="80" y="467" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" opacity="1.0"/>
+<text x="96" y="494" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JGT</text>
+<text x="175" y="494" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >Z = 0 and S = V</text>
+<rect x="80" y="513" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" opacity="1.0"/>
+<text x="96" y="540" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JLE</text>
+<text x="175" y="540" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >Z = 1 or S ≠ V</text>
+<rect x="550" y="330" width="470" height="255" rx="16" fill="#ECFDF5" stroke="#047857" stroke-width="2" opacity="1.0"/>
+<text x="570" y="361" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="17" font-weight="bold" fill="#064E3B" >2b · Unsigned branches</text>
+<rect x="570" y="375" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" opacity="1.0"/>
+<text x="586" y="402" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JB</text>
+<text x="665" y="402" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >C = 1</text>
+<rect x="570" y="421" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" opacity="1.0"/>
+<text x="586" y="448" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JAE</text>
+<text x="665" y="448" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >C = 0</text>
+<rect x="570" y="467" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" opacity="1.0"/>
+<text x="586" y="494" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JA</text>
+<text x="665" y="494" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >C = 0 and Z = 0</text>
+<rect x="570" y="513" width="430" height="42" rx="8" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5" opacity="1.0"/>
+<text x="586" y="540" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#0F172A" >JBE</text>
+<text x="665" y="540" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#0F172A" >C = 1 or Z = 1</text>
+<rect x="60" y="610" width="470" height="200" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" opacity="1.0"/>
+<text x="80" y="640" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="bold" fill="#0F172A" >3 · Example: A = 127, B = 255 (−1)</text>
+<text x="80" y="674" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#475569" >0x7F − 0xFF = 0x80   (result not stored)</text>
+<text x="80" y="705" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="bold" fill="#B45309" >Flags:  Z = 0   C = 1   S = 1   V = 1</text>
+<text x="80" y="736" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#1D4ED8" >Signed:  S = V → JGE / JGT taken; JLT / JLE not</text>
+<text x="80" y="767" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#047857" >Unsigned:  C = 1 → JB / JBE taken; JAE / JA not</text>
+<rect x="550" y="610" width="470" height="200" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" opacity="1.0"/>
+<text x="570" y="640" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="bold" fill="#0F172A" >A = 10, B = 20</text>
+<text x="570" y="674" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#475569" >0x0A − 0x14 = 0xF6</text>
+<text x="570" y="705" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="bold" fill="#B45309" >Flags:  Z = 0   C = 1   S = 1   V = 0</text>
+<text x="570" y="736" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#1D4ED8" >Signed:  S ≠ V → JLT / JLE taken; JGE / JGT not</text>
+<text x="570" y="767" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#047857" >Unsigned:  C = 1 → JB / JBE taken; JAE / JA not</text>
+<rect x="60" y="840" width="960" height="260" rx="16" fill="#F5F3FF" stroke="#4338CA" stroke-width="2" opacity="1.0"/>
+<text x="80" y="871" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="17" font-weight="bold" fill="#312E81" >4 · How a conditional branch updates PC</text>
+<rect x="90" y="905" width="190" height="80" rx="10" fill="#EEF2FF" stroke="#818CF8" stroke-width="2" opacity="1.0"/>
+<text x="185.0" y="928" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="bold" fill="#312E81" >Fetch branch</text>
+<text x="185.0" y="945" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#312E81" >3 bytes</text>
+<rect x="320" y="905" width="230" height="80" rx="10" fill="#EEF2FF" stroke="#818CF8" stroke-width="2" opacity="1.0"/>
+<text x="435.0" y="928" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="bold" fill="#312E81" >Read target</text>
+<text x="435.0" y="945" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="13" font-weight="normal" fill="#312E81" >low → TR · high → MDR</text>
+<rect x="600" y="900" width="170" height="90" rx="10" fill="#FFFFFF" stroke="#4338CA" stroke-width="2" opacity="1.0"/>
+<text x="685.0" y="923" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#312E81" >Condition</text>
+<text x="685.0" y="940" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="normal" fill="#312E81" >true?</text>
+<rect x="800" y="885" width="190" height="58" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" opacity="1.0"/>
+<text x="895.0" y="908" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="bold" fill="#166534" >True</text>
+<text x="895.0" y="925" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="normal" fill="#166534" >PCL ← TR · PCH ← MDR</text>
+<rect x="800" y="955" width="190" height="58" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" opacity="1.0"/>
+<text x="895.0" y="978" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="bold" fill="#991B1B" >False</text>
+<text x="895.0" y="995" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="12" font-weight="normal" fill="#991B1B" >PC unchanged · continue</text>
+<line x1="280" y1="945" x2="320" y2="945" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="550" y1="945" x2="600" y2="945" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="770" y1="930" x2="800" y2="914" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="785" y="922" text-anchor="end" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="11" font-weight="bold" fill="#166534" >yes</text>
+<line x1="770" y1="962" x2="800" y2="984" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="785" y="978" text-anchor="end" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="11" font-weight="bold" fill="#991B1B" >no</text>
+<text x="90" y="1080" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="11" font-weight="normal" fill="#475569" >CMP = 5 microsteps (fetch → AluCmp → Clr)   ·   Branch = 11 microsteps (fetch → read target → conditional PC load → Clr)</text>
+<rect x="60" y="1130" width="960" height="75" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" opacity="1.0"/>
+<text x="80" y="1159" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" font-weight="bold" fill="#78350F" >CMP never stores the difference — it only sets flags.</text>
+<text x="80" y="1184" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="14" font-weight="normal" fill="#78350F" >A conditional branch changes PC only if its condition is true.</text>
+<text x="60" y="1258" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#475569" >OVERVIEW</text>
+<text x="60" y="1294" text-anchor="start" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="17" font-weight="normal" fill="#475569" >CMP → flags → branch decision → PC update</text>
+
+</svg>
