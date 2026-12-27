@@ -200,3 +200,34 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-loop/png/frame_%04d.png \
   -vf "fps=15,scale=1080:1350:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
   -loop 0 docs/diagrams/nova8-interrupt-loop.gif
 ```
+
+## ByteByteGo-style interrupt infographic
+
+This is the redesigned, higher-polish version of the interrupt visual: one dense 7-row **Hardware vs Handler** infographic, not a page carousel. It uses Poppins, thick pastel cards, numbered step circles, custom illustrations, the example `PC 0x0823`, `IRQ0`, vector entry `0x0800` and handler `0x0851`.
+
+- `nova8-interrupt-infographic.png` — 1324×1600 static poster
+- `nova8-interrupt-infographic-linkedin.png` — 1080×1350 padded 4:5 version
+- `nova8-interrupt-infographic.svg` — vector poster
+- `nova8-interrupt-infographic.gif` — 14 s subtle loop (cursor moves down the 7 steps, active row glows, IRQ pulse)
+- `nova8-interrupt-infographic.mp4` — 14 s MP4
+- `nova8-interrupt-infographic.webp` — animated WebP
+- `explain_interrupts_infographic.py` — generator
+- `explain_interrupts_simple.py`, `explain_interrupts_loop.py` — earlier page/single-scene versions, kept for reference
+
+The loop is intentionally subtle: no page cuts. The pointer and yellow glow guide the eye down the Hardware/Handler rows while the IRQ pulse animates in row 1.
+
+Fonts: **Poppins** (SIL OFL) is stored in `docs/diagrams/fonts/`. Install before re-rendering:
+
+```bash
+cp docs/diagrams/fonts/*.ttf ~/.local/share/fonts/
+fc-cache -f
+PYTHONDONTWRITEBYTECODE=1 python3 docs/diagrams/explain_interrupts_infographic.py
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-infographic/png/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -movflags +faststart \
+  docs/diagrams/nova8-interrupt-infographic.mp4
+ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-infographic/png/frame_%04d.png \
+  -vf "fps=15,scale=1324:1600:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+  -loop 0 docs/diagrams/nova8-interrupt-infographic.gif
+```
+
+Icons: Lucide (ISC) plus Icons8 Flat Color Icons (MIT / Good Boy) — see `docs/diagrams/icons/color/README.md`.
