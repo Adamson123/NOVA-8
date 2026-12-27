@@ -239,3 +239,15 @@ Icons: Lucide (ISC) plus Icons8 Flat Color Icons (MIT / Good Boy) — see `docs/
 - `build_interrupt_pdf.py` — builds the 2-page PDF from the infographic static page + explanation page
 
 The captions on the infographic were also made concrete: they now name the exact registers, addresses, and values (`IRR bit 0`, `IMR bit 0`, `ISR = 0`, `int_req`, `int_ack`, `0xDFFE`, `0xDFFD`, `0x0800`, `0x51`, `0x08`, `0x0851`). The second page expands each of the seven steps without vague labels.
+
+## Cinematic interrupt film (new primary visual)
+
+This follows the master prompt for the LinkedIn series: 4:5, 1080×1350, 30 fps, 18 s, dark engineering-documentary styling.
+
+- `nova8-interrupt-film.mp4` — primary 18 s MP4
+- `nova8-interrupt-film.gif` — 15 fps loop
+- `nova8-interrupt-film-poster.png` / `.svg` / `.pdf` — key frame at the detour
+- `explain_interrupts_film.py` — generator
+- `nova8-interrupt-film-brief.md` — hooks, central message, storyboard, timing, motion and accuracy notes
+
+Story: **A timer fires → the CPU finishes the instruction → save PC → vector → handler → RET → back to main.**
