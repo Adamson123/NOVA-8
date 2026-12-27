@@ -37,20 +37,20 @@ BLUE = "#2563EB"
 COLOR_ICON_DIR = Path(__file__).parent / "icons" / "color"
 
 ROWS_DATA = [
-    ("IRQ", "DEVICE", "Timer raises IRQ0 → IRR pending.",
-     "HANDLER", "Dormant — not running yet."),
-    ("Pick", "CONTROLLER", "Lowest unmasked pending → ISR = 0.",
-     "HANDLER", "Waiting for the handoff."),
-    ("Finish", "CPU", "Finish the current instruction first.",
-     "HANDLER", "Still waiting — no mid-instruction jump."),
-    ("Save", "STACK", "Push PCH then PCL; SP 0xDFFF → 0xDFFD.",
-     "HANDLER", "Not entered yet."),
-    ("Vector", "VECTOR TABLE", "Read 0x0800 + 2×IRQ → PC = 0x0851.",
-     "HANDLER", "Entry point 0x0851."),
-    ("Run", "CPU", "Jump to the handler.",
-     "HANDLER", "Save A/B/C and flags; do the work."),
-    ("RET", "STACK", "Pop PCL then PCH; SP back to 0xDFFF.",
-     "HANDLER", "Restore state, then RET."),
+    ("IRQ", "DEVICE", "Timer raises IRQ0 → IRR bit 0 = 1.",
+     "HANDLER", "Handler dormant: no handler instruction has run."),
+    ("Pick", "CONTROLLER", "IMR bit 0 = 0 → lowest pending; ISR = 0; int_req = 1.",
+     "HANDLER", "Still dormant: CPU must finish the current instruction."),
+    ("Finish", "CPU", "Current instruction completes; int_ack at the boundary.",
+     "HANDLER", "No jump yet: handler entry is not loaded."),
+    ("Save", "STACK", "Push PCH 08 → 0xDFFE, PCL 23 → 0xDFFD; SP = 0xDFFD.",
+     "HANDLER", "Not running: handler entry address is still pending."),
+    ("Vector", "VECTOR TABLE", "Read 0x0800 = 51, 0x0801 = 08 → PC = 0x0851.",
+     "HANDLER", "CPU is now at handler entry 0x0851."),
+    ("Run", "CPU", "Fetch handler instruction at 0x0851. Hardware saved PC only.",
+     "HANDLER", "Save A/B/C + flags it modifies, then run handler code."),
+    ("RET", "STACK", "RET pops PCL 23, then PCH 08; SP = 0xDFFF.",
+     "HANDLER", "Restore A/B/C + flags; PC = 0x0823; main resumes."),
 ]
 
 

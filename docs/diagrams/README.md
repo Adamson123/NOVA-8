@@ -231,3 +231,11 @@ ffmpeg -y -framerate 20 -i /tmp/nova8-interrupt-infographic/png/frame_%04d.png \
 ```
 
 Icons: Lucide (ISC) plus Icons8 Flat Color Icons (MIT / Good Boy) — see `docs/diagrams/icons/color/README.md`.
+
+### Two-page PDF with exact explanation
+
+- `nova8-interrupt-infographic.pdf` — page 1 is the infographic, page 2 is the exact step-by-step explanation
+- `nova8-interrupt-explained-page.png` — page 2 as an image
+- `build_interrupt_pdf.py` — builds the 2-page PDF from the infographic static page + explanation page
+
+The captions on the infographic were also made concrete: they now name the exact registers, addresses, and values (`IRR bit 0`, `IMR bit 0`, `ISR = 0`, `int_req`, `int_ack`, `0xDFFE`, `0xDFFD`, `0x0800`, `0x51`, `0x08`, `0x0851`). The second page expands each of the seven steps without vague labels.
