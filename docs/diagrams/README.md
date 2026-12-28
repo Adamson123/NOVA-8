@@ -210,7 +210,7 @@ This is the redesigned, higher-polish version of the interrupt visual: one dense
 - `nova8-interrupt-infographic.svg` — vector poster
 - `nova8-interrupt-infographic.gif` — 14 s subtle loop (cursor moves down the 7 steps, active row glows, IRQ pulse)
 - `nova8-interrupt-infographic.mp4` — 14 s MP4
-- `nova8-interrupt-infographic.webp` — animated WebP
+- `nova8-interrupt-infographic.webp` — animated WebP (720×870, 10 fps web version)
 - `explain_interrupts_infographic.py` — generator
 - `explain_interrupts_simple.py`, `explain_interrupts_loop.py` — earlier page/single-scene versions, kept for reference
 
@@ -237,6 +237,8 @@ Icons: Lucide (ISC) plus Icons8 Flat Color Icons (MIT / Good Boy) — see `docs/
 - `nova8-interrupt-infographic.pdf` — page 1 is the infographic, page 2 is the exact step-by-step explanation
 - `nova8-interrupt-explained-page.png` — page 2 as an image
 - `build_interrupt_pdf.py` — builds the 2-page PDF from the infographic static page + explanation page
+
+After the Codex review, the infographic controller chips were corrected: the selected state is now `IRR 0 / IMR 0 / ISR 0`, not `IRR 1 / ISR 0`. The handler-save captions are conditional on handler code. The 2-page PDF was rebuilt from the corrected page 1.
 
 The captions on the infographic were also made concrete: they now name the exact registers, addresses, and values (`IRR bit 0`, `IMR bit 0`, `ISR = 0`, `int_req`, `int_ack`, `0xDFFE`, `0xDFFD`, `0x0800`, `0x51`, `0x08`, `0x0851`). The second page expands each of the seven steps without vague labels.
 

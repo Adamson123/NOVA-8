@@ -48,9 +48,9 @@ ROWS_DATA = [
     ("Vector", "VECTOR TABLE", "Read 0x0800 = 51, 0x0801 = 08 → PC = 0x0851.",
      "HANDLER", "CPU is now at handler entry 0x0851."),
     ("Run", "CPU", "Fetch handler instruction at 0x0851. Hardware saved PC only.",
-     "HANDLER", "Save A/B/C + flags it modifies, then run handler code."),
+     "HANDLER", "Save A/B/C + flags if it needs them, then run handler code."),
     ("RET", "STACK", "RET pops PCL 23, then PCH 08; SP = 0xDFFF.",
-     "HANDLER", "Restore A/B/C + flags; PC = 0x0823; main resumes."),
+     "HANDLER", "Restore saved state; PC = 0x0823; main resumes."),
 ]
 
 
@@ -236,7 +236,7 @@ def draw_row(i, active=False, local=0.0):
         out.append(robot_sleep(xR + 76, y + 8))
     elif i == 1:
         out.append(rect(xL + 28, y + 42, 492, 80, "#FFFFFF", PURPLE, rx=12, sw=2))
-        out.append(chip(xL + 45, y + 58, 125, 48, "IRR 1", "#FEE2E2", RED, "#B91C1C", 20))
+        out.append(chip(xL + 45, y + 58, 125, 48, "IRR 0", "#FEE2E2", RED, "#B91C1C", 20))
         out.append(chip(xL + 185, y + 58, 125, 48, "IMR 0", "#FEF3C7", GOLD, "#92400E", 20))
         out.append(chip(xL + 325, y + 58, 125, 48, "ISR 0", "#DCFCE7", GREEN, "#166534", 20))
         # queue of pending cards on the handler side

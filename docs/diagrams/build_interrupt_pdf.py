@@ -54,7 +54,7 @@ STEPS = [
     ]),
     ("Run", [
         "CPU fetches the first handler instruction at 0x0851. Hardware saved only PC.",
-        "Handler saves A/B/C and flags it modifies, then runs its code.",
+        "Handler saves A/B/C and flags if it needs them, then runs its code.",
     ]),
     ("RET", [
         "RET pops PCL 0x23 from 0xDFFD; SP = 0xDFFE.",
@@ -90,7 +90,7 @@ def page2():
 
     out.append(card(160, 1340, 1100, 120, "#FFFBEB", "#F59E0B"))
     out.append(text(184, 1382,
-                    "Hardware saves only the PC. The handler saves A / B / C and flags it modifies.",
+                    "Hardware saves only the PC. The handler saves A/B/C and flags if it needs them.",
                     21, "#78350F", 600, "start"))
     out.append(text(184, 1422,
                     "One IRQ is in service at a time. The controller picks the lowest unmasked pending bit.",
