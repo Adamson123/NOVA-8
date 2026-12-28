@@ -254,4 +254,4 @@ This follows the master prompt and production brief for the LinkedIn series: 4:5
 
 Story: **A timer fires → the CPU finishes the instruction → save PC → vector → handler → RET → back to main.**
 
-Production-brief corrections: the controller state is no longer frozen at `IRR 1 / ISR 0`; it now progresses through pending → selected → instruction-complete → ISR-clear. The stack shows `SP` changing at each push/pop, the main loop is the actual `JMP 0x0823`, and the handler-save statement is conditional on handler code.
+Production-brief corrections: the controller state is no longer frozen at `IRR 1 / ISR 0`; it now progresses through pending → selected → instruction-complete → ISR-clear. Status/timeline text was enlarged after the latest phone-readability review; the film remains silent. The stack shows `SP` changing at each push/pop, the main loop is the actual `JMP 0x0823`, and the handler-save statement is conditional on handler code.

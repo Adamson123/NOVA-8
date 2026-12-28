@@ -184,7 +184,7 @@ def stack_closeup(x, y, w, h, sp, rows, active=False, status=None):
     out.append(text(x + 24, y + 78, "SP", 18, MUTED, 500, "start"))
     out.append(text(x + 78, y + 82, sp, 28, BLUE, 700, "start"))
     if status:
-        out.append(text(x + w - 24, y + 78, status, 16, MUTED, 500, "end"))
+        out.append(text(x + w - 24, y + 78, status, 18, MUTED, 500, "end"))
     for i, (addr, value, visible) in enumerate(rows):
         if not visible:
             continue
@@ -279,9 +279,9 @@ def state_timeline(x, y, w, steps, active):
         fill = "#241A0B" if is_active else "#111C33"
         stroke = AMBER if is_active else "#2B3A57"
         out.append(rect(bx, y, bw, 118, fill, stroke, rx=14, sw=3 if is_active else 2))
-        out.append(text(bx + 18, y + 32, label, 16, MUTED if not is_active else AMBER, 600, "start"))
+        out.append(text(bx + 18, y + 32, label, 18, MUTED if not is_active else AMBER, 600, "start"))
         for j, line in enumerate(value.split("\n")):
-            out.append(text(bx + 18, y + 68 + j * 28, line, 20, TEXT, 600, "start"))
+            out.append(text(bx + 18, y + 68 + j * 28, line, 21, TEXT, 600, "start"))
         if i < n - 1:
             out.append(arrow(bx + bw + 2, y + 59, bx + bw + gap - 2, y + 59, AMBER, 2.5))
     return "".join(out)
@@ -331,7 +331,7 @@ def scene2(t):
         subtitle = "IRR = 0x00. ISR = IRQ0. Finish the instruction first."
     else:
         subtitle = "Instruction complete: CPU int_ack = 1. The CPU will handle the interrupt."
-    out.append(text(540, 212, subtitle, 20, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
+    out.append(text(540, 212, subtitle, 21, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
     out.append(controller_closeup(54, 260, 560, 530, irr, imr, isr, req, ack, active=True))
     if 0.1 < t < 0.35:
         px = 54 + 24 + 80 + 300 * smooth(0.1, 0.35, t)
@@ -343,8 +343,8 @@ def scene2(t):
     out.append(cpu_finish_panel(650, 285, 380, 500, 0.45 + 0.55 * smooth(0.5, 1.4, t), active=True))
     cap = ("IRR = 0x00; ISR = IRQ0; CPU int_req = 1." if t < 1.4
            else "int_ack = 1: the CPU may handle the interrupt now.")
-    out.append(text(54, 826, cap, 20, "#FDE68A", 500, "start", opacity=smooth(0.4, 0.7, t)))
-    out.append(text(650, 826, "int_req = 1; finish instruction; int_ack = 1.", 18, MUTED, 500, "start", opacity=smooth(0.8, 1.2, t)))
+    out.append(text(54, 826, cap, 21, "#FDE68A", 500, "start", opacity=smooth(0.4, 0.7, t)))
+    out.append(text(650, 826, "int_req = 1; finish instruction; int_ack = 1.", 19, MUTED, 500, "start", opacity=smooth(0.8, 1.2, t)))
     tl_active = 0 if t < 0.35 else (1 if t < 1.4 else 2)
     out.append(state_timeline(54, 900, 972, [
         ("pending", "IRR = 0x01"),
@@ -361,7 +361,7 @@ def scene2(t):
 def scene3(t):
     out = []
     out.append(text(540, 150, "Save PC on the stack", 52, TEXT, 700, opacity=smooth(0, 0.3, t)))
-    out.append(text(540, 199, "Push PCH first, then PCL. SP moves from 0xDFFF to 0xDFFD.", 21, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
+    out.append(text(540, 199, "Push PCH first, then PCL. SP moves from 0xDFFF to 0xDFFD.", 22, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
     out.append(pc_card(54, 270, 360, 400, active=True))
     high_vis = t >= 0.7
     low_vis = t >= 1.5
@@ -379,7 +379,7 @@ def scene3(t):
 def scene4(t):
     out = []
     out.append(text(540, 150, "The vector points to 0x0851", 50, TEXT, 700, opacity=smooth(0, 0.3, t)))
-    out.append(text(540, 199, "Read IRQ0's vector bytes, load PC, then let the handler run.", 21, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
+    out.append(text(540, 199, "Read IRQ0's vector bytes, load PC, then let the handler run.", 22, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
     out.append(vector_closeup(54, 275, 560, 450, active=True, pc_done=smooth(0.5, 1.0, t)))
     out.append(panel(650, 275, 350, 450, active=t > 0.9, color=PURPLE, title="CPU"))
     out.append(cpu(700, 330, 250, 190, active=t > 0.9))
@@ -388,8 +388,8 @@ def scene4(t):
     # ISR clears after handle_interrupt finishes and before handler code runs
     status = "ISR = IRQ0 · int_ack 1" if t < 1.0 else "ISR — · int_ack 0"
     out.append(rect(54, 790, 946, 58, "#111C33", "#2B3A57", rx=12, sw=2))
-    out.append(text(78, 828, status, 20, "#FDE68A", 600, "start"))
-    out.append(text(970, 828, "controller state", 15, MUTED, 500, "end"))
+    out.append(text(78, 828, status, 22, "#FDE68A", 600, "start"))
+    out.append(text(970, 828, "controller state", 16, MUTED, 500, "end"))
     if 1.0 < t < 1.5:
         pv = smooth(1.0, 1.5, t)
         out.append(packet(620 + 26 * pv, 500, GREEN, 6))
@@ -400,14 +400,14 @@ def scene4(t):
 def scene5(t):
     out = []
     out.append(text(540, 150, "The handler runs at 0x0851", 50, TEXT, 700, opacity=smooth(0, 0.3, t)))
-    out.append(text(540, 199, "Hardware saved the PC. Handler preserves what it changes, if needed.", 21, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
+    out.append(text(540, 199, "Hardware saved the PC. Handler preserves what it changes, if needed.", 22, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
     out.append(panel(54, 275, 360, 450, active=True, color=PURPLE, title="CPU"))
     out.append(cpu(100, 340, 260, 190, active=True))
     out.append(text(234, 570, "PC = 0x0851", 26, AMBER, 700))
     out.append(text(234, 610, "handler running", 18, MUTED, 500))
     out.append(handler_closeup(450, 275, 550, 450, active=True, reveal=smooth(0.4, 0.9, t)))
     out.append(rect(54, 790, 946, 58, "#111C33", "#2B3A57", rx=12, sw=2))
-    out.append(text(78, 828, "ISR — · int_ack 0", 20, "#FDE68A", 600, "start"))
+    out.append(text(78, 828, "ISR — · int_ack 0", 22, "#FDE68A", 600, "start"))
     out.append(text(444, 930, "Hardware does not save A/B/C or flags.", 22, TEXT, 600, opacity=smooth(1.3, 1.8, t)))
     return "".join(out)
 
@@ -415,7 +415,7 @@ def scene5(t):
 def scene6(t):
     out = []
     out.append(text(540, 150, "RET returns to 0x0823", 52, TEXT, 700, opacity=smooth(0, 0.3, t)))
-    out.append(text(540, 199, "Pop PCL, then PCH. SP returns to 0xDFFF; the JMP loop resumes.", 21, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
+    out.append(text(540, 199, "Pop PCL, then PCH. SP returns to 0xDFFF; the JMP loop resumes.", 22, MUTED, 500, opacity=smooth(0.1, 0.4, t)))
     low_pop = t >= 0.5
     high_pop = t >= 1.0
     sp = "0xDFFD" if t < 0.5 else ("0xDFFE" if t < 1.0 else "0xDFFF")
