@@ -34,11 +34,11 @@ OUT = Path("/tmp/nova8-interrupt-infographic")
 STEPS = [
     ("IRQ", [
         "Timer IRQ0 raises its line; the controller sets IRR bit 0 = 1.",
-        "IMR bit 0 = 0, so IRQ0 is not masked. ISR is still 0.",
+        "IMR bit 0 = 0, so IRQ0 is not masked. ISR is still empty.",
     ]),
     ("Pick", [
         "The controller scans bit 0 upward and takes the lowest unmasked pending IRQ.",
-        "It sets ISR = 0 and int_req = 1.",
+        "It sets ISR = IRQ0 and int_req = 1.",
     ]),
     ("Finish", [
         "The CPU does not jump mid-instruction. It finishes the current instruction;",
@@ -90,11 +90,11 @@ def page2():
 
     out.append(card(160, 1340, 1100, 120, "#FFFBEB", "#F59E0B"))
     out.append(text(184, 1382,
-                    "Hardware saves only the PC. The handler saves A/B/C and flags if it needs them.",
-                    21, "#78350F", 600, "start"))
-    out.append(text(184, 1422,
-                    "One IRQ is in service at a time. The controller picks the lowest unmasked pending bit.",
-                    19, "#78350F", 500, "start"))
+                    "Finish → save PC → vector → handler → RET",
+                    27, "#78350F", 700, "start"))
+    out.append(text(184, 1424,
+                    "Hardware saves PC only. Handler code saves A/B/C and flags if it needs them.",
+                    18, "#78350F", 500, "start"))
     out.append(line(30, 1500, 1294, 1500, "#E2E8F0", 2))
     out.append(text(30, 1537, "Example: timer IRQ0. Disk IRQ1 is also wired; keyboard IRQ is commented out.", 15, MUTED, 500, "start"))
     out.append(text(1294, 1537, "NOVA-8 · 8-bit CPU · 16-bit address space", 15, MUTED, 500, "end"))

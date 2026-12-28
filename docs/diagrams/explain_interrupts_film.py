@@ -330,7 +330,7 @@ def scene2(t):
     out.append(text(540, 165, "The controller picks IRQ0", 52, TEXT, 700, opacity=smooth(0, 0.4, t)))
     subtitle = ("IRR bit 0 is pending. IMR bit 0 is open. Select, then finish the instruction."
                 if t < 0.7 else
-                "Selected: IRR bit 0 clears, ISR = 0, int_req = 1. Now finish the instruction."
+                "Selected: IRR bit 0 clears, ISR = IRQ0, int_req = 1. Now finish the instruction."
                 if t < 2.0 else
                 "Instruction complete: int_ack = 1. The CPU will handle the interrupt.")
     out.append(text(540, 212, subtitle, 21, MUTED, 500, opacity=smooth(0.2, 0.7, t)))
@@ -340,7 +340,7 @@ def scene2(t):
     selected = t >= 0.7
     finished = t >= 2.0
     irr = 0 if selected else 1
-    isr = 0 if selected else "—"
+    isr = "IRQ0" if selected else "—"
     req = 1 if selected and not finished else 0
     ack = 1 if finished else 0
 
@@ -349,7 +349,7 @@ def scene2(t):
     if 0.2 < t < 0.7:
         px = 54 + 24 + 80 + 300 * smooth(0.2, 0.7, t)
         out.append(packet(px, 468, AMBER, 5))
-    cap = ("IRQ0 wins the scan; IRR bit 0 clears; ISR = 0."
+    cap = ("IRQ0 wins the scan; IRR bit 0 clears; ISR = IRQ0."
            if t < 2.0 else
            "int_ack = 1: the CPU may handle the interrupt now.")
     out.append(text(54, 826, cap, 20, "#FDE68A", 500, "start", opacity=smooth(0.6, 1.0, t)))
@@ -360,7 +360,7 @@ def scene2(t):
     tl_active = 0 if t < 0.7 else (1 if t < 2.0 else 2)
     out.append(state_timeline(54, 900, 972, [
         ("pending", "IRR = 1"),
-        ("selected", "IRR = 0 · ISR = 0\nCPU int_req = 1"),
+        ("selected", "IRR = 0 · ISR = IRQ0\nCPU int_req = 1"),
         ("instruction done", "CPU int_ack = 1"),
     ], tl_active))
     # packet leaves controller toward the stack
@@ -385,12 +385,12 @@ def scene3(t):
         ("0xDFFE", "PCH 08", high_vis),
         ("0xDFFD", "PCL 23", low_vis),
     ]
-    out.append(stack_closeup(470, 270, 550, 520, sp, rows, active=True, status="ISR 0 · int_ack 1"))
+    out.append(stack_closeup(470, 270, 550, 520, sp, rows, active=True, status="ISR = IRQ0 · int_ack 1"))
     if 0.5 < t < 1.7:
         p = smooth(0.5, 0.9, t)
         out.append(packet(380 + 90 * p, 430, BLUE, 6))
     out.append(text(640, 840, "SP = 0xDFFE after PCH; SP = 0xDFFD after PCL.", 20, MUTED, 500, opacity=smooth(1.4, 1.9, t)))
-    out.append(text(640, 888, "The handler is not entered yet; ISR is still 0.", 18, MUTED, 500, opacity=smooth(2.2, 2.7, t)))
+    out.append(text(640, 888, "The handler is not entered yet; ISR is still IRQ0.", 18, MUTED, 500, opacity=smooth(2.2, 2.7, t)))
     return "".join(out)
 
 
@@ -408,7 +408,7 @@ def scene4(t):
         out.append(packet(526 + 32 * pv, 480, GREEN, 6))
     # ISR clears after handle_interrupt finishes and before handler code runs
     if t < 1.0:
-        status = "ISR 0 · int_ack 1"
+        status = "ISR = IRQ0 · int_ack 1"
     else:
         status = "ISR — · int_ack 0"
     out.append(rect(54, 790, 966, 58, "#111C33", "#2B3A57", rx=12, sw=2))

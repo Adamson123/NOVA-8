@@ -31,8 +31,8 @@ Dark engineering documentary: deep navy, technical grid, amber IRQ signal, purpl
 | Time | Scene | What happens |
 | --- | --- | --- |
 | 0.0–3.8 s | **A timer fires.** | Full composition: main loop `JMP 0x0823`, timer `IRQ0`, controller with `IRR 1 / IMR 0 / ISR — / CPU int_req 0 / CPU int_ack 0`, CPU partway through the instruction. |
-| 3.8–8.4 s | **The controller picks IRQ0.** | Close-up: `IRR 1 → 0`, `ISR — → 0`, `CPU int_req 0 → 1`; CPU finishes `JMP 0x0823`; `CPU int_ack 0 → 1`, `int_req 1 → 0`. |
-| 8.4–12.2 s | **Save PC on the stack.** | Close-up: `SP 0xDFFF → 0xDFFE` with `PCH 0x08` at `0xDFFE`, then `SP 0xDFFE → 0xDFFD` with `PCL 0x23` at `0xDFFD`. `ISR 0 · int_ack 1` while handling is in progress. |
+| 3.8–8.4 s | **The controller picks IRQ0.** | Close-up: `IRR 1 → 0`, `ISR — → IRQ0`, `CPU int_req 0 → 1`; CPU finishes `JMP 0x0823`; `CPU int_ack 0 → 1`, `int_req 1 → 0`. |
+| 8.4–12.2 s | **Save PC on the stack.** | Close-up: `SP 0xDFFF → 0xDFFE` with `PCH 0x08` at `0xDFFE`, then `SP 0xDFFE → 0xDFFD` with `PCL 0x23` at `0xDFFD`. `ISR = IRQ0 · int_ack 1` while handling is in progress. |
 | 12.2–16.2 s | **Vector → handler.** | Close-up: `0x0800 + 2 × 0 = 0x0800`; read `0x51` at `0x0800` and `0x08` at `0x0801`; `PC = 0x0851`. After the vector read, `ISR → —`, `int_ack → 0`. Handler code saves A/B/C and flags only if it needs them. |
 | 16.2–19.2 s | **RET returns to 0x0823.** | Close-up: pop `PCL 0x23` (`SP 0xDFFE`), then `PCH 0x08` (`SP 0xDFFF`); `PC = 0x0823`; main loop resumes. |
 | 19.2–21.0 s | **End card.** | “NOT A RESTART. A CONTROLLED DETOUR.” |
@@ -40,7 +40,7 @@ Dark engineering documentary: deep navy, technical grid, amber IRQ signal, purpl
 ## State map
 
 - Device IRQ: `IRR bit 0 = 1`; `IMR bit 0 = 0`; `ISR = —`; CPU `int_req = 0`; `int_ack = 0`.
-- Controller select: `IRR bit 0 = 0`; `ISR = 0`; CPU `int_req = 1`.
+- Controller select: `IRR bit 0 = 0`; `ISR = IRQ0`; CPU `int_req = 1`.
 - Instruction finishes: CPU `int_ack = 1`; `int_req = 0`; `ISR` still `0`.
 - Vector completed: `ISR → —`; `int_ack → 0`; `PC = 0x0851`.
 - Stack: `SP 0xDFFF → 0xDFFE → 0xDFFD`; reverse on `RET`.

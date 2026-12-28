@@ -39,7 +39,7 @@ COLOR_ICON_DIR = Path(__file__).parent / "icons" / "color"
 ROWS_DATA = [
     ("IRQ", "DEVICE", "Timer raises IRQ0 → IRR bit 0 = 1.",
      "HANDLER", "Handler dormant: no handler instruction has run."),
-    ("Pick", "CONTROLLER", "IMR bit 0 = 0 → lowest pending; ISR = 0; int_req = 1.",
+    ("Pick", "CONTROLLER", "IRR bit 0 clears; ISR = IRQ0; CPU int_req = 1.",
      "HANDLER", "Still dormant: CPU must finish the current instruction."),
     ("Finish", "CPU", "Current instruction completes; int_ack at the boundary.",
      "HANDLER", "No jump yet: handler entry is not loaded."),
@@ -236,9 +236,9 @@ def draw_row(i, active=False, local=0.0):
         out.append(robot_sleep(xR + 76, y + 8))
     elif i == 1:
         out.append(rect(xL + 28, y + 42, 492, 80, "#FFFFFF", PURPLE, rx=12, sw=2))
-        out.append(chip(xL + 45, y + 58, 125, 48, "IRR 0", "#FEE2E2", RED, "#B91C1C", 20))
-        out.append(chip(xL + 185, y + 58, 125, 48, "IMR 0", "#FEF3C7", GOLD, "#92400E", 20))
-        out.append(chip(xL + 325, y + 58, 125, 48, "ISR 0", "#DCFCE7", GREEN, "#166534", 20))
+        out.append(chip(xL + 45, y + 58, 145, 48, "IRR bit 0 = 0", "#FEE2E2", RED, "#B91C1C", 15))
+        out.append(chip(xL + 200, y + 58, 145, 48, "IMR bit 0 = 0", "#FEF3C7", GOLD, "#92400E", 15))
+        out.append(chip(xL + 355, y + 58, 145, 48, "ISR = IRQ0", "#DCFCE7", GREEN, "#166534", 16))
         # queue of pending cards on the handler side
         for j, label in enumerate(["IRQ0", "IRQ1", "…"]):
             xx = xR + 34 + j * 96
@@ -263,7 +263,7 @@ def draw_row(i, active=False, local=0.0):
         ]))
         out.append(arrow(xL + 48, y + 38, xL + 48, y + 118, BLUE, 4))
         out.append(text(xL + 60, y + 124, "push", 15, BLUE, 600, "start"))
-        out.append(text(xL + 405, y + 78, "SP 0xDFFD", 17, BLUE, 600))
+        out.append(text(xL + 405, y + 132, "SP = 0xDFFD", 16, BLUE, 600))
         out.append(door(xR + 115, y + 32, open_door=False))
     elif i == 4:
         out.append(rect(xL + 34, y + 42, 300, 82, "#FFFFFF", GREEN, rx=10, sw=2))
@@ -288,7 +288,7 @@ def draw_row(i, active=False, local=0.0):
         ]))
         out.append(arrow(xL + 48, y + 118, xL + 48, y + 38, BLUE, 4))
         out.append(text(xL + 60, y + 124, "pop", 15, BLUE, 600, "start"))
-        out.append(text(xL + 405, y + 78, "SP 0xDFFF", 17, BLUE, 600))
+        out.append(text(xL + 405, y + 132, "SP = 0xDFFF", 16, BLUE, 600))
         out.append(color_icon("undo", xR + 60, y + 40, 72, 72))
         out.append(chip(xR + 180, y + 46, 60, 48, "A", "#E0F2FE", "#38BDF8", "#075985", 20))
         out.append(chip(xR + 250, y + 46, 60, 48, "B", "#E0F2FE", "#38BDF8", "#075985", 20))
