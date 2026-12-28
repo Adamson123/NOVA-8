@@ -244,9 +244,9 @@ The captions on the infographic were also made concrete: they now name the exact
 
 ## Cinematic interrupt film (new primary visual)
 
-This follows the master prompt for the LinkedIn series: 4:5, 1080×1350, 30 fps, 21 s, dark engineering-documentary styling.
+This follows the master prompt and production brief for the LinkedIn series: 4:5, 1080×1350, 30 fps, 18 s, dark engineering-documentary styling.
 
-- `nova8-interrupt-film.mp4` — primary 21 s MP4
+- `nova8-interrupt-film.mp4` — primary 18 s MP4
 - `nova8-interrupt-film.gif` — 15 fps loop
 - `nova8-interrupt-film-poster.png` / `.svg` / `.pdf` — key frame from the controller close-up
 - `explain_interrupts_film.py` — generator
@@ -254,4 +254,4 @@ This follows the master prompt for the LinkedIn series: 4:5, 1080×1350, 30 fps,
 
 Story: **A timer fires → the CPU finishes the instruction → save PC → vector → handler → RET → back to main.**
 
-v2 corrections: the controller state is no longer frozen at `IRR 1 / ISR 0`; it now progresses through pending → selected → instruction-complete → ISR-clear. The stack shows `SP` changing at each push/pop, the main loop is the actual `JMP 0x0823`, and the handler-save statement is conditional on handler code.
+Production-brief corrections: the controller state is no longer frozen at `IRR 1 / ISR 0`; it now progresses through pending → selected → instruction-complete → ISR-clear. The stack shows `SP` changing at each push/pop, the main loop is the actual `JMP 0x0823`, and the handler-save statement is conditional on handler code.
