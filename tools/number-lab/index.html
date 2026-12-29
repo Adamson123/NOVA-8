@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Number Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">08</div>
+        <div>
+          <div class="eyebrow">NOVA-8 utility</div>
+          <h1>Number Lab</h1>
+          <p>Paste a number. Keep a few boxes open. Switch layouts when you need them.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Box layout">
+          <button type="button" class="layout-button" data-layout="side">Side by side</button>
+          <button type="button" class="layout-button" data-layout="vertical">Vertical</button>
+        </div>
+        <button type="button" id="add-box" class="button primary">+ Add box</button>
+        <button type="button" id="reset" class="button ghost">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="boxes" class="grid side" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer">
+      <span>Reads decimal, <code>0x</code>, <code>0b</code>, <code>0o</code>, and <code>0d</code> automatically.</span>
+      <span>Arbitrary-size numbers. Nothing leaves this page.</span>
+    </footer>
+  </div>
+  <script src="converter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
