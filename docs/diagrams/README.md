@@ -255,3 +255,17 @@ This follows the master prompt and production brief for the LinkedIn series: 4:5
 Story: **A timer fires → the CPU finishes the instruction → save PC → vector → handler → RET → back to main.**
 
 Production-brief corrections: the controller state is no longer frozen at `IRR 1 / ISR 0`; it now progresses through pending → selected → instruction-complete → ISR-clear. Status/timeline text was enlarged after the latest phone-readability review; the film remains silent. The stack shows `SP` changing at each push/pop, the main loop is the actual `JMP 0x0823`, and the handler-save statement is conditional on handler code.
+
+## Signed/unsigned ALU film (24 s)
+
+This follows the latest feature addition: `IMUL`, `IDIV`, and a consistent all-flags ALU contract.
+
+- `nova8-alu-film.mp4` — primary 24 s MP4
+- `nova8-alu-film.gif` — 15 fps loop
+- `nova8-alu-film-poster.png` / `.svg` / `.pdf` — multiply comparison poster
+- `explain_alu_film.py` — generator
+- `nova8-alu-film-brief.md` — exact examples, flags, storyboard, and accuracy notes
+
+Story: **Same snapshot → unsigned/signed multiply → fresh snapshot → unsigned/signed divide → flags → divide-by-zero edge case.**
+
+The film uses the current algorithm’s examples: `A = 0x9C`, `B = 0x07`; `MUL`/`IMUL` write `B:A`; `DIV`/`IDIV` write quotient A and remainder B. It is silent, with the full explanation on screen.
