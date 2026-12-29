@@ -130,6 +130,14 @@
     return ORDER.map((key) => formatValue(value, key));
   }
 
+  function signedTable(value) {
+    return [8, 16, 32, 64].map((width) => ({
+      width,
+      unsigned: BigInt.asUintN(width, value).toString(),
+      signed: BigInt.asIntN(width, value).toString(),
+    }));
+  }
+
   function bitInfo(value) {
     const absolute = value < 0n ? -value : value;
     const bits = absolute === 0n ? 1 : absolute.toString(2).length;
@@ -137,5 +145,5 @@
     return { bits, bytes };
   }
 
-  return { parseNumber, formatValue, formatAll, bitInfo, ORDER, SPECS };
+  return { parseNumber, formatValue, formatAll, signedTable, bitInfo, ORDER, SPECS };
 });

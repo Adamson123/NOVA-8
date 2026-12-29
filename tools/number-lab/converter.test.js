@@ -3,6 +3,7 @@ const {
   parseNumber,
   formatValue,
   formatAll,
+  signedTable,
   bitInfo,
 } = require("./converter.js");
 
@@ -32,5 +33,10 @@ assert.equal(formatValue(10n, "char").value, "control");
 assert.equal(formatAll(255n).length, 6);
 assert.deepEqual(bitInfo(255n), { bits: 8, bytes: 1 });
 assert.deepEqual(bitInfo(0n), { bits: 1, bytes: 1 });
+assert.deepEqual(signedTable(0x9cn)[0], { width: 8, unsigned: "156", signed: "-100" });
+assert.deepEqual(signedTable(0xffn)[0], { width: 8, unsigned: "255", signed: "-1" });
+assert.deepEqual(signedTable(0x7fn)[0], { width: 8, unsigned: "127", signed: "127" });
+assert.deepEqual(signedTable(-1n)[0], { width: 8, unsigned: "255", signed: "-1" });
+assert.deepEqual(signedTable(300n)[0], { width: 8, unsigned: "44", signed: "44" });
 
 console.log("converter tests passed");

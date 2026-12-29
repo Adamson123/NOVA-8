@@ -409,6 +409,44 @@ h1 {
   line-height: 1.5;
 }
 
+.signed-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 10px;
+  font-size: 13px;
+}
+
+.signed-table th {
+  padding: 0 8px 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.signed-table th:first-child, .signed-table td:first-child { padding-left: 0; }
+.signed-table th:last-child, .signed-table td:last-child { text-align: right; padding-right: 0; }
+
+.signed-table td {
+  padding: 8px;
+  border-top: 1px solid rgba(38, 54, 84, .65);
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  white-space: nowrap;
+}
+
+.signed-table td:first-child {
+  color: var(--muted);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.signed-table td:nth-child(3) { color: var(--amber); }
+.signed-table .copy-button { font-family: "Poppins", system-ui, sans-serif; }
+
 .footer {
   display: flex;
   justify-content: space-between;

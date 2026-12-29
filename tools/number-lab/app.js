@@ -17,6 +17,7 @@
     { key: "bin", label: "Binary" },
     { key: "oct", label: "Octal" },
     { key: "b36", label: "Base 36" },
+    { key: "signed", label: "Signed" },
     { key: "char", label: "Char" },
     { key: "all", label: "All" },
   ];
@@ -157,6 +158,24 @@
 
     if (box.target === "all") {
       slot.innerHTML = `<div class="result-list">${formats.map(formatRow).join("")}</div><div class="result-meta">${escapeHTML(meta)}</div>`;
+      return;
+    }
+
+    if (box.target === "signed") {
+      const rows = NumberLab.signedTable(parsed.value).map((row) => {
+        const copy = ` data-copy="${escapeHTML(row.signed)}"`;
+        return `<tr>
+          <td>${row.width}-bit</td>
+          <td>${row.unsigned}</td>
+          <td>${row.signed}</td>
+          <td><button type="button" class="copy-button"${copy}>Copy</button></td>
+        </tr>`;
+      }).join("");
+      slot.innerHTML = `<table class="signed-table">
+        <thead><tr><th>Width</th><th>Unsigned</th><th>Signed</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="result-meta">Two’s complement of the low bits. ${escapeHTML(meta)}</div>`;
       return;
     }
 
