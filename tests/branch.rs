@@ -2,7 +2,7 @@ use nova_8::core::cpu::registers::Segmented16Bits;
 
 mod common;
 
-use common::{load, run};
+use common::{assert_flags, load, run};
 use nova_8::core::cu::{get_opcode_as_u8, Opcodes};
 
 #[test]
@@ -21,6 +21,29 @@ fn cmp_sets_zero_flag_if_a_equals_b() {
     run(&mut computer, 7);
 
     assert!(computer.cpu.registers.zero.read());
+    assert_flags(&computer, true, false, false, false);
+}
+
+#[test]
+fn cmp_sets_borrow_and_sign_when_a_is_less_than_b() {
+    let mut computer = load(&[get_opcode_as_u8(Opcodes::CMP)]);
+    computer.cpu.registers.a.write(10);
+    computer.cpu.registers.b.write(20);
+
+    run(&mut computer, 7);
+
+    assert_flags(&computer, false, true, true, false);
+}
+
+#[test]
+fn cmp_sets_overflow_on_signed_wrap() {
+    let mut computer = load(&[get_opcode_as_u8(Opcodes::CMP)]);
+    computer.cpu.registers.a.write(0x7F);
+    computer.cpu.registers.b.write(0xFF);
+
+    run(&mut computer, 7);
+
+    assert_flags(&computer, false, true, true, true);
 }
 
 #[test]

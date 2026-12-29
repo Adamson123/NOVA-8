@@ -76,6 +76,9 @@ pub enum Opcodes {
     JAE = 43, // 3 bytes
     JA = 44,  // 3 bytes
     JBE = 45, // 3 bytes
+
+    IMUL = 46, // 1 byte
+    IDIV = 47, // 1 byte
 }
 
 pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
@@ -127,5 +130,7 @@ pub fn get_opcode_as_u8(opcode: Opcodes) -> u8 {
         Opcodes::JA => 43,
         Opcodes::JBE => 44,
         Opcodes::JB => 45,
+        Opcodes::IMUL => 46,
+        Opcodes::IDIV => 47,
     }
 }

@@ -33,7 +33,16 @@ pub fn build_arithmetic_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::MUL),
         fetch_sequence()
             .into_iter()
-            .chain([vec![AluMul, AIn]])
+            .chain([vec![AluMul]])
+            .chain(clr_sequence())
+            .collect(),
+    );
+
+    microprogram.insert(
+        get_opcode_as_u8(Opcodes::IMUL),
+        fetch_sequence()
+            .into_iter()
+            .chain([vec![AluIMul]])
             .chain(clr_sequence())
             .collect(),
     );
@@ -42,7 +51,16 @@ pub fn build_arithmetic_microprogram() -> HashMap<u8, Vec<Vec<MicroOp>>> {
         get_opcode_as_u8(Opcodes::DIV),
         fetch_sequence()
             .into_iter()
-            .chain([vec![AluDiv, AIn]])
+            .chain([vec![AluDiv]])
+            .chain(clr_sequence())
+            .collect(),
+    );
+
+    microprogram.insert(
+        get_opcode_as_u8(Opcodes::IDIV),
+        fetch_sequence()
+            .into_iter()
+            .chain([vec![AluIDiv]])
             .chain(clr_sequence())
             .collect(),
     );

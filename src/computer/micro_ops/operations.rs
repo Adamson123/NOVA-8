@@ -75,8 +75,9 @@ impl Computer {
             MicroOp::AluAdd => self.alu_add(),
             MicroOp::AluSub => self.alu_sub(),
             MicroOp::AluMul => self.alu_mul(),
+            MicroOp::AluIMul => self.alu_imul(),
             MicroOp::AluDiv => self.alu_div(),
-
+            MicroOp::AluIDiv => self.alu_idiv(),
             MicroOp::AluInc => self.alu_inc(),
             MicroOp::AluDec => self.alu_dec(),
 

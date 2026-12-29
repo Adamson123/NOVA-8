@@ -21,3 +21,14 @@ pub fn run(computer: &mut Computer, steps: usize) {
         computer.step();
     }
 }
+
+pub fn assert_flags(computer: &Computer, zero: bool, sign: bool, carry: bool, overflow: bool) {
+    assert_eq!(computer.cpu.registers.zero.read(), zero, "zero flag");
+    assert_eq!(computer.cpu.registers.sign.read(), sign, "sign flag");
+    assert_eq!(computer.cpu.registers.carry.read(), carry, "carry flag");
+    assert_eq!(
+        computer.cpu.registers.overflow.read(),
+        overflow,
+        "overflow flag"
+    );
+}

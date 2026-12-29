@@ -53,7 +53,9 @@ pub enum MicroOp {
     AluAdd,
     AluSub,
     AluMul,
+    AluIMul,
     AluDiv,
+    AluIDiv,
     AluInc,
     AluDec,
 
