@@ -52,6 +52,8 @@ Start from the same snapshot:
 
 `build_alu_pdf.py` builds a 7-page static storyboard from the film frames: hook, snapshot, multiply, divide, flags, edge case, and end card.
 
+`explain_alu_cheatsheet.py` builds the public 2-page reference PDF: page 1 is the signed/unsigned example comparison; page 2 is the complete flag contract plus edge cases.
+
 ## Review checklist
 
 - 4:5, 1080×1350, 30 fps, 24 seconds.

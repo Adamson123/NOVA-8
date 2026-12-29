@@ -263,9 +263,11 @@ This follows the latest feature addition: `IMUL`, `IDIV`, and a consistent all-f
 - `nova8-alu-film.mp4` — primary 24 s MP4
 - `nova8-alu-film.gif` — 15 fps loop
 - `nova8-alu-film.pdf` — 7-page static storyboard PDF
+- `nova8-alu-cheatsheet.pdf` — public 2-page reference PDF: examples + flag contract
 - `nova8-alu-film-poster.png` / `.svg` / `.pdf` — multiply comparison poster
 - `explain_alu_film.py` — generator
 - `build_alu_pdf.py` — builds the 7-page storyboard PDF
+- `explain_alu_cheatsheet.py` — builds the public 2-page reference PDF
 - `nova8-alu-film-brief.md` — exact examples, flags, storyboard, and accuracy notes
 
 Story: **Same snapshot → unsigned/signed multiply → fresh snapshot → unsigned/signed divide → flags → divide-by-zero edge case.**
