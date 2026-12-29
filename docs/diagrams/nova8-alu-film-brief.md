@@ -48,6 +48,10 @@ Start from the same snapshot:
 - Motion carries the data: packets move from the snapshot, through expression/result registers, and the flags appear after each result.
 - Silent version; on-screen text carries the complete explanation.
 
+## PDF companion
+
+`build_alu_pdf.py` builds a 7-page static storyboard from the film frames: hook, snapshot, multiply, divide, flags, edge case, and end card.
+
 ## Review checklist
 
 - 4:5, 1080×1350, 30 fps, 24 seconds.
