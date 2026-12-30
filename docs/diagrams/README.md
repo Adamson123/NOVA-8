@@ -273,3 +273,10 @@ This follows the latest feature addition: `IMUL`, `IDIV`, and a consistent all-f
 Story: **Same snapshot → unsigned/signed multiply → fresh snapshot → unsigned/signed divide → flags → divide-by-zero edge case.**
 
 The 7-page PDF mirrors the six beats plus the end card. The film uses the current algorithm’s examples: `A = 0x9C`, `B = 0x07`; `MUL`/`IMUL` write `B:A`; `DIV`/`IDIV` write quotient A and remainder B. It is silent, with the full explanation on screen.
+
+## Monochrome display plan (3-page visual guide)
+
+- `nova8-display-plan.pdf` — 3-page visual plan for the 320×200, 1-bit display
+- `explain_display_plan.py` — generator
+
+Pages: pipeline and memory map; 1-bit byte/row layout; monitor and debug layout.
