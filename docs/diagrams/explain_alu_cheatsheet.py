@@ -113,16 +113,16 @@ def page2():
         film.text(790, 330, "V", 18, RED, 700, "start"),
     ]
     rows = [
-        ("ADD", "result", "result", "carry", "signed overflow"),
-        ("SUB", "result", "result", "borrow", "signed overflow"),
-        ("INC", "result", "result", "wrap from 0xFF", "A=0x7F→0x80"),
-        ("DEC", "result", "result", "borrow from 0x00", "A=0x80→0x7F"),
-        ("CMP", "A−B", "A−B", "borrow", "signed overflow"),
-        ("AND/OR/XOR/NOT", "result", "result", "0", "0"),
-        ("MUL", "low A", "low A", "high B != 0", "0"),
-        ("IMUL", "low A", "low A", "0", "outside i8"),
-        ("DIV", "quotient A", "quotient A", "0", "0 (div0=1)"),
-        ("IDIV", "quotient A", "quotient A", "0", "overflow (div0=1)"),
+        ("ADD", "result==0", "result[7]", "carry", "signed overflow"),
+        ("SUB", "result==0", "result[7]", "borrow", "signed overflow"),
+        ("INC", "result==0", "result[7]", "A==0xFF", "A==0x7F"),
+        ("DEC", "result==0", "result[7]", "A==0x00", "A==0x80"),
+        ("CMP", "(A−B)==0", "(A−B)[7]", "A < B", "signed overflow"),
+        ("AND/OR/XOR/NOT", "result==0", "result[7]", "0", "0"),
+        ("MUL", "A==0", "A[7]", "B != 0", "0"),
+        ("IMUL", "A==0", "A[7]", "0", "outside i8"),
+        ("DIV", "A==0", "A[7]", "0", "0; div0=1"),
+        ("IDIV", "A==0", "A[7]", "0", "overflow; div0=1"),
     ]
     for i, row in enumerate(rows):
         out.append(table_row(382 + i * 48, *row, shade=i % 2 == 0))
