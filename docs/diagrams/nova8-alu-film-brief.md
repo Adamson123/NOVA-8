@@ -22,7 +22,7 @@ Start from the same snapshot:
 
 - `DIV`: `156 ÷ 7 = 22 remainder 2` → `A = 0x16`, `B = 0x02`; flags `Z=0 S=0 C=0 V=0`.
 - `IDIV`: `-100 ÷ 7 = -14 remainder -2` → `A = 0xF2`, `B = 0xFE`; flags `Z=0 S=1 C=0 V=0`.
-- Rust-style signed division truncates toward zero.
+- Both `DIV` and `IDIV` truncate toward zero; for `IDIV`, the remainder keeps the sign of A.
 - Division stores the quotient in A and the remainder in B.
 
 ### Edge case

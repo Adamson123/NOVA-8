@@ -67,23 +67,24 @@ def page1():
         out.append(film.text(bx + 18, 340, label, 15, MUTED, 600, "start"))
         out.append(film.text(bx + 18, 376, value, 28, color, 700, "start"))
     # Interpretation strip.
-    out.append(film.text(700, 340, "unsigned 156", 24, BLUE, 700, "start"))
-    out.append(film.text(700, 378, "signed -100", 24, TEAL, 700, "start"))
+    out.append(film.text(700, 340, "unsigned: 0x9C = 156", 22, BLUE, 700, "start"))
+    out.append(film.text(700, 378, "signed i8: 0x9C = -100", 22, TEAL, 700, "start"))
     # Row banners.
     out.append(film.text(80, 456, "MULTIPLY", 17, MUTED, 700, "start", letter_spacing="2"))
     out.append(film.text(80, 786, "DIVIDE", 17, MUTED, 700, "start", letter_spacing="2"))
     # Multiply cards.
     out.append(result_card(60, 480, "MUL · UNSIGNED", BLUE,
-                           "156 × 7 = 1092", "B:A = 0x04 : 0x44", [0, 0, 1, 0]))
+                           "156 × 7 = 1092 = 0x0444", "B = 0x04 · A = 0x44", [0, 0, 1, 0]))
     out.append(result_card(550, 480, "IMUL · SIGNED", TEAL,
-                           "-100 × 7 = -700", "B:A = 0xFD : 0x44", [0, 0, 0, 1]))
+                           "-100 × 7 = -700 = 0xFD44", "B = 0xFD · A = 0x44", [0, 0, 0, 1]))
     # Divide cards.
     out.append(result_card(60, 810, "DIV · UNSIGNED", BLUE,
                            "156 ÷ 7 = 22 r 2", "A = 0x16 · B = 0x02", [0, 0, 0, 0]))
     out.append(result_card(550, 810, "IDIV · SIGNED", TEAL,
                            "-100 ÷ 7 = -14 r -2", "A = 0xF2 · B = 0xFE", [0, 1, 0, 0]))
-    out.append(film.text(540, 1120, "MUL/IMUL write the 16-bit result to B:A. DIV/IDIV write quotient A and remainder B.", 20, MUTED, 500))
-    out.append(film.text(540, 1160, "The opcode chooses the interpretation. No signed/unsigned mode switch.", 20, AMBER, 600))
+    out.append(film.text(540, 1110, "MUL/IMUL write B:A (B = high, A = low). DIV/IDIV write A = quotient, B = remainder.", 19, MUTED, 500))
+    out.append(film.text(540, 1150, "Both divisions truncate toward zero; for IDIV, remainder keeps the sign of A.", 19, MUTED, 500))
+    out.append(film.text(540, 1190, "The opcode chooses the interpretation; no signed/unsigned mode switch.", 19, AMBER, 600))
     out.append(footer(1))
     return svg_page("".join(out))
 
@@ -119,16 +120,18 @@ def page2():
         ("CMP", "A−B", "A−B", "borrow", "signed overflow"),
         ("AND/OR/XOR/NOT", "result", "result", "0", "0"),
         ("MUL", "low A", "low A", "high B != 0", "0"),
-        ("IMUL", "low A", "low A", "0", "product > i8"),
+        ("IMUL", "low A", "low A", "0", "outside i8"),
         ("DIV", "quotient A", "quotient A", "0", "0 (div0=1)"),
         ("IDIV", "quotient A", "quotient A", "0", "overflow (div0=1)"),
     ]
     for i, row in enumerate(rows):
         out.append(table_row(382 + i * 48, *row, shade=i % 2 == 0))
-    out.append(film.text(540, 972, "Z and S describe the canonical 8-bit result in A (CMP uses the temporary A−B).", 20, MUTED, 500))
-    out.append(film.text(540, 1012, "C and V are operation-specific: carry/borrow, high byte, overflow, or divide error.", 20, MUTED, 500))
-    out.append(film.text(540, 1056, "Every ALU operation writes all four flags.", 27, TEXT, 700))
-    out.append(film.text(540, 1096, "DIV/IDIV by zero: A/B unchanged; V=1; C=0. IDIV i8::MIN / -1: V=1.", 19, RED, 600))
+    out.append(film.text(540, 952, "Canonical result: A (CMP: A−B; MUL/IMUL: low byte A; DIV/IDIV: quotient A).", 19, MUTED, 500))
+    out.append(film.text(540, 990, "Z = (canonical result == 0); S = bit 7 of the canonical result.", 19, MUTED, 500))
+    out.append(film.text(540, 1028, "C = carry/borrow/wrap; MUL: high byte B != 0; logic/DIV/IDIV: 0.", 19, MUTED, 500))
+    out.append(film.text(540, 1070, "Every ALU operation writes all four flags.", 26, TEXT, 700))
+    out.append(film.text(540, 1108, "V = signed overflow; MUL: 0; IMUL: outside i8; DIV: 0 except div0=1; IDIV: overflow or div0=1.", 19, MUTED, 500))
+    out.append(film.text(540, 1148, "DIV/IDIV by zero: A/B unchanged; V=1, C=0; Z/S from A. IDIV i8::MIN / -1: V=1.", 18, RED, 600))
     out.append(footer(2))
     return svg_page("".join(out))
 
