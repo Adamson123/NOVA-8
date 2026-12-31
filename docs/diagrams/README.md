@@ -280,3 +280,10 @@ The 7-page PDF mirrors the six beats plus the end card. The film uses the curren
 - `explain_display_plan.py` — generator
 
 Pages: pipeline and memory map; 1-bit byte/row layout; monitor and debug layout.
+
+## Monochrome display build steps (7-page visual sequence)
+
+- `nova8-display-steps.pdf` — 7-page step-by-step visual build guide
+- `explain_display_steps.py` — generator
+
+Steps: lock the format → fix memory range → add geometry → snapshot the frame → build the monitor → paint/test → add text and verify.
